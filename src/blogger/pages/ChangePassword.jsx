@@ -75,7 +75,7 @@ export function ChangePassword() {
             navigate('/blogger/profile');
         } catch (error) {
             console.error('Error changing password:', error);
-            showError(error.response?.data?.message || 'Failed to change password');
+            showError(error.response?.data?.message || error.response?.data?.error?.message || 'Failed to change password');
         } finally {
             setSaving(false);
         }
