@@ -27,7 +27,7 @@ const TABS = [
 /**
  * Sites → Suggestions (admin + manager).
  * Ahrefs checks run status rules: low-traffic approved sites are rejected automatically, and rejected sites
- * that are growing are suggested. A manager decides here.
+ * with 500+ traffic are suggested. A manager decides here.
  */
 export function TrafficSuggestionsPage({ role }) {
   const [params, setParams] = useSearchParams();
@@ -85,7 +85,7 @@ export function TrafficSuggestionsPage({ role }) {
             <Lightbulb className="h-6 w-6 text-brand" /> Site Suggestions
           </h2>
           <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>
-            Decisions from Ahrefs traffic checks – activate growing rejected sites, and review automatic rejections.
+            Decisions from Ahrefs traffic checks – activate rejected sites with good traffic, and review automatic rejections.
           </p>
         </div>
         <button onClick={load} disabled={loading} className="self-start md:self-auto p-2 rounded-xl border border-[var(--border)] hover:bg-[var(--background-light)] disabled:opacity-50" title="Refresh">
@@ -98,7 +98,7 @@ export function TrafficSuggestionsPage({ role }) {
           <Info className="h-4 w-4 shrink-0 mt-0.5 text-brand" />
           <div>
             When a site's Ahrefs traffic is checked: an <b>approved</b> site with <b>{rules.auto_reject_max} or less</b> organic traffic is rejected automatically,
-            and a <b>rejected</b> site with <b>{rules.suggest_min}+</b> traffic that is <b>growing</b> (last 3 months at least {rules.growth_min_pct}% above the 3 before, latest month not falling) is suggested here.
+            and a <b>rejected</b> site with <b>{rules.suggest_min}+</b> traffic is suggested here (when Ahrefs has a monthly graph for the site, it must also be <b>growing</b>: last 3 months at least {rules.growth_min_pct}% above the 3 before, latest month not falling).
             Pending sites are never changed.
           </div>
         </div>
@@ -128,7 +128,7 @@ export function TrafficSuggestionsPage({ role }) {
           <CheckCircle2 className="h-10 w-10 mx-auto mb-3 text-green-500" />
           <h3 className="text-lg font-semibold" style={{ color: 'var(--text-primary)' }}>Nothing waiting</h3>
           <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>
-            {tab === 'suggested' ? 'No rejected sites are growing right now. Sites show up here after their Ahrefs traffic is checked.' : 'No automatic rejections to review.'}
+            {tab === 'suggested' ? `No rejected sites with ${rules?.suggest_min || 500}+ traffic right now. Sites show up here after their Ahrefs traffic is checked.` : 'No automatic rejections to review.'}
           </p>
         </div>
       ) : (
@@ -223,7 +223,7 @@ function SuggestionCard({ site, role, tab, busy, onDecide, onRechecked }) {
         </div>
         <HistoryChecks site={site} role={role} />
         <div className="text-[11px] mt-2" style={{ color: 'var(--text-muted)' }}>
-          {suggested ? `Suggested ${when} – traffic 500+ and growing.` : `Rejected automatically ${when} – Ahrefs traffic was 200 or less.`}
+          {suggested ? `Suggested ${when} – traffic 500+.` : `Rejected automatically ${when} – Ahrefs traffic was 200 or less.`}
         </div>
       </div>
     </div>

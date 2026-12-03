@@ -558,9 +558,9 @@ function RuleBadge({ site, role }) {
     );
   }
   return (
-    <Link to={`/${role}/sites/suggestions`} title="Rejected, but traffic is 500+ and growing – decide on the Suggestions page"
+    <Link to={`/${role}/sites/suggestions`} title="Rejected, but traffic is 500+ – decide on the Suggestions page"
       className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md text-green-600 bg-green-500/10 border border-green-500/20 hover:bg-green-500/20">
-      <Lightbulb className="h-3 w-3" /> Growing · in Suggestions
+      <Lightbulb className="h-3 w-3" /> 500+ traffic · in Suggestions
     </Link>
   );
 }
@@ -648,8 +648,10 @@ export function AhrefsVolume({ site, role, Row }) {
           </HoverPopover>
         ) : Number(t.organic_traffic).toLocaleString()
       ) : <span style={{ color: 'var(--text-muted)' }}>Not checked</span>} />
-      {t && (
-        <Row label={<span title="Last 3 months vs the 3 months before">Growth</span>} value={
+      {/* hidden when there is nothing in it (no graph, no growth number, no Suggestions badge) */}
+      {t && (history.length > 1 || (site.growth_pct !== null && site.growth_pct !== undefined)
+        || (site.ahrefs_rule && !site.ahrefs_rule_resolved && site.site_status === '2')) && (
+        <Row label={<span title="Last 3 months vs the 3 months before">{history.length > 1 || site.growth_pct != null ? 'Growth' : 'Suggestion'}</span>} value={
           <span className="inline-flex items-center gap-1.5">
             {history.length > 1 && (
               <HoverPopover trigger={<><TrendingUp className="h-3.5 w-3.5" /> Graph</>}>
