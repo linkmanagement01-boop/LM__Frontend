@@ -8,7 +8,7 @@ import { useToast } from '../../context/ToastContext';
  * Simple table: "blogger price from–to → marketplace price" (fixed price or +%).
  * The same rules are applied to each site's Guest Post price and Niche Edit price.
  */
-const MARKETPLACE_LABELS = { whitelabel: 'White-label Marketplace' };
+const MARKETPLACE_LABELS = { whitelabel: 'White-label Marketplace', agencyos: 'AgencyOS Marketplace' };
 const EXAMPLES = [5, 10, 15, 20, 25, 30, 50, 60, 100, 200];
 
 // Same calculation as the server (shown live while editing)

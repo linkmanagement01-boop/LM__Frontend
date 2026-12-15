@@ -158,7 +158,7 @@ export const ClientOrders = () => {
                         {Number(order.fc) === 1 && <Badge tone="red" className="uppercase tracking-wide">FC prices</Badge>}
                         <StatusBadge order={order} />
                         {order.marketplace && (
-                          <Badge tone="violet"><Store size={12} />{order.marketplace === 'whitelabel' ? 'White-label Marketplace' : `${order.marketplace} Marketplace`}</Badge>
+                          <Badge tone="violet"><Store size={12} />{order.marketplace === 'whitelabel' ? 'White-label Marketplace' : order.marketplace === 'agencyos' ? 'AgencyOS Marketplace' : `${order.marketplace} Marketplace`}</Badge>
                         )}
                         <Badge tone={order.fill_details ? 'emerald' : 'amber'}>{order.fill_details ? 'Self-Filled' : 'Delegated'}</Badge>
                       </div>

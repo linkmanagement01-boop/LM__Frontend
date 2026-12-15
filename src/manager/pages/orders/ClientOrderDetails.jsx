@@ -356,7 +356,7 @@ export const ClientOrderDetails = () => {
                 <Badge tone={cfg.color}>{cfg.label}</Badge>
                 <Badge tone={isGuestPost ? 'blue' : 'teal'}>{isGuestPost ? <FileText size={12} /> : <Link2 size={12} />}{order.order_type}</Badge>
                 {Number(order.fc) === 1 && <Badge tone="red" className="uppercase tracking-wide">FC prices</Badge>}
-                {order.marketplace && <Badge tone="violet"><Store size={12} />{order.marketplace === 'whitelabel' ? 'White-label Marketplace' : `${order.marketplace} Marketplace`}</Badge>}
+                {order.marketplace && <Badge tone="violet"><Store size={12} />{order.marketplace === 'whitelabel' ? 'White-label Marketplace' : order.marketplace === 'agencyos' ? 'AgencyOS Marketplace' : `${order.marketplace} Marketplace`}</Badge>}
                 <Badge tone={order.fill_details ? 'emerald' : 'amber'}>{order.fill_details ? 'Self-Filled' : 'Delegated'}</Badge>
               </div>
               <div className="flex items-center gap-x-4 gap-y-1 flex-wrap mt-2 text-sm text-[var(--text-muted)]">
