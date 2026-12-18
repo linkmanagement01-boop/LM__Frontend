@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Crown, Search, RefreshCw, X, Plus, Globe, Save, Trash2, AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, PauseCircle, PlayCircle, Clock } from 'lucide-react';
+import { Crown, Search, RefreshCw, X, Plus, Globe, Save, Trash2, AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, PauseCircle, PlayCircle, Clock, Wallet } from 'lucide-react';
 import { adminAPI } from '../../lib/api';
 import { useToast } from '../../context/ToastContext';
 
 /**
  * Admin → Marketplace Clients
  * - Every marketplace client with their plan (Free / Pro for life), balance and when it expires, last order and pause date
- * - Grant Pro by hand, reactivate a paused account (both kept in the plan history)
+ * - Grant Pro by hand, reactivate a paused account, add wallet money (all kept in the plan history)
  * - Edit the free sites list (what Free users can see and order)
  */
 const money = (n) => `$${Number(n || 0).toFixed(2)}`;
@@ -33,6 +33,7 @@ function PlanBadge({ c }) {
 
 const HISTORY_LABEL = {
     pro: (h) => <>Pro unlocked by a top-up of <b>{money(h.amount)}</b></>,
+    credit: (h) => <><b>{money(h.amount)}</b> added to the wallet{h.by_name ? ` by ${h.by_name}` : ''}{h.note ? ` – ${h.note}` : ''}</>,
     grant: (h) => <>Pro granted{h.by_name ? ` by ${h.by_name}` : ''}{h.note ? ` – ${h.note}` : ''}</>,
     expired: (h) => <><b>{money(h.amount)}</b> expired (older than 12 months)</>,
     deactivated: () => <>Paused – no order for 12 months</>,
@@ -45,6 +46,7 @@ function ManagePlan({ client, onClose, onSaved }) {
     const [data, setData] = useState(null);
     const [note, setNote] = useState('');
     const [saving, setSaving] = useState(false);
+    const [credit, setCredit] = useState({ amount: '', note: '' });
     const load = () => adminAPI.getMarketplaceClientPlan(client.id).then(setData).catch(err => showError(err.message));
     useEffect(() => { load(); }, [client.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -58,6 +60,25 @@ function ManagePlan({ client, onClose, onSaved }) {
                 : await adminAPI.reactivateMarketplaceClient(client.id, note.trim());
             showSuccess(r.message);
             setNote('');
+            await load();
+            onSaved();
+        } catch (err) {
+            showError(err.message);
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const addCredit = async (e) => {
+        e.preventDefault();
+        const amount = Math.round(parseFloat(credit.amount) * 100) / 100;
+        if (!(amount > 0)) return showError('Enter an amount above $0');
+        if (!window.confirm(`Add ${money(amount)} to ${client.email}'s wallet?`)) return;
+        try {
+            setSaving(true);
+            const r = await adminAPI.addMarketplaceClientCredit(client.id, amount, credit.note.trim());
+            showSuccess(r.message);
+            setCredit({ amount: '', note: '' });
             await load();
             onSaved();
         } catch (err) {
@@ -112,6 +133,21 @@ function ManagePlan({ client, onClose, onSaved }) {
                                 </div>
                             )}
                         </div>
+
+                        <form onSubmit={addCredit} className="rounded-xl border border-[var(--border)] p-4 space-y-2">
+                            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Add wallet money</p>
+                            <div className="flex gap-2">
+                                <div className="relative w-32 shrink-0">
+                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-[var(--text-muted)]">$</span>
+                                    <input type="number" min="0.01" max="10000" step="0.01" className="premium-input w-full pl-6" value={credit.amount} onChange={e => setCredit(c => ({ ...c, amount: e.target.value }))} placeholder="0.00" />
+                                </div>
+                                <input className="premium-input flex-1 min-w-0" value={credit.note} onChange={e => setCredit(c => ({ ...c, note: e.target.value }))} maxLength={300} placeholder="Reason (only admins see this)" />
+                            </div>
+                            <div className="flex items-center justify-between gap-3">
+                                <p className="text-xs text-[var(--text-muted)]">Valid 12 months. Does not unlock Pro – the client is notified.</p>
+                                <button type="submit" disabled={saving || !credit.amount} className="premium-btn premium-btn-primary px-4 py-2 text-sm shrink-0"><Wallet size={14} />Add money</button>
+                            </div>
+                        </form>
 
                         {(plan.tier !== 'pro' || plan.deactivated) && (
                             <div className="space-y-2">
