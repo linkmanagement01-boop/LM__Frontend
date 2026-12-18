@@ -256,6 +256,7 @@ export const adminAPI = {
   getMarketplaceClients: async (params = {}) => (await api.get('/admin/marketplace/clients', { params })).data,
   getMarketplaceClientPlan: async (id) => (await api.get(`/admin/marketplace/clients/${id}/plan`)).data,
   grantMarketplaceClientPro: async (id, note) => (await api.post(`/admin/marketplace/clients/${id}/grant-pro`, { note })).data,
+  addMarketplaceClientCredit: async (id, amount, note) => (await api.post(`/admin/marketplace/clients/${id}/wallet-credit`, { amount, note })).data,
   reactivateMarketplaceClient: async (id, note) => (await api.post(`/admin/marketplace/clients/${id}/reactivate`, { note })).data,
   getMarketplaceFreeSites: async () => (await api.get('/admin/marketplace/free-sites')).data,
   getMarketplacePaymentSettings: async () => (await api.get('/admin/marketplace/payment-settings')).data,
