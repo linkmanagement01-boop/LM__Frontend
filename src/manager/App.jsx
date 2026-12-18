@@ -18,6 +18,9 @@ import { RejectedWriters } from './pages/rejected/Writers.jsx';
 import { Threads } from './pages/Threads.jsx';
 import { ClientMessages } from './pages/ClientMessages.jsx';
 import { OutreachRequests } from './pages/OutreachRequests.jsx';
+import { Layout } from './components/layout/Layout';
+import { ClientAnalyzerList, ClientAnalyzerProject } from '../clientAnalyzer/ClientAnalyzer.jsx';
+import { PackageOrdersView } from '../components/PackageOrders.jsx';
 import { Sites } from './pages/Sites.jsx';
 import { LinkCompleted } from './pages/sites/LinkCompleted.jsx';
 import { SiteSuggestions } from './pages/sites/SiteSuggestions.jsx';
@@ -55,6 +58,9 @@ export function ManagerRoutes() {
       <Route path="threads" element={<Threads />} />
       <Route path="client-messages" element={<ClientMessages />} />
       <Route path="outreach-requests" element={<OutreachRequests />} />
+      <Route path="package-orders" element={<Layout><PackageOrdersView role="manager" /></Layout>} />
+      <Route path="client-analyzer" element={<Layout><ClientAnalyzerList role="manager" /></Layout>} />
+      <Route path="client-analyzer/:id" element={<Layout><ClientAnalyzerProject role="manager" /></Layout>} />
       <Route path="sites" element={<Sites />} />
       <Route path="sites/suggestions" element={<SiteSuggestions />} />
       <Route path="sites/link-completed" element={<LinkCompleted />} />

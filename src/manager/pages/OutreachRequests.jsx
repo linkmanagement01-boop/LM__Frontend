@@ -24,7 +24,19 @@ const STATUS = Object.fromEntries(STATUSES.map(([k, l, c]) => [k, { label: l, cl
 const money = (n) => `$${Number(n || 0).toFixed(2)}`;
 const fmt = (d) => (d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—');
 const closed = (s) => s === 'added' || s === 'not_possible';
-const Pill = ({ status }) => <span className={`rounded-full border px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${STATUS[status]?.cls || ''}`}>{STATUS[status]?.label || status}</span>;
+/** Who the request is for: a marketplace client, or a Client Analyzer project (admin / manager's own client) */
+const ClientCell = ({ role, r }) => (r.source === 'client_analyzer' ? (
+    <>
+        <Link to={`/${role}/client-analyzer/${r.project_id}`} className="font-medium hover:underline" style={{ color: 'var(--primary-cyan)' }}>{r.project_name || 'Client Analyzer'}</Link>
+        <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Client Analyzer{r.project_client_domain ? ` · for ${r.project_client_domain}` : ''}</p>
+    </>
+) : (
+    <>
+        <p className="font-medium" style={{ color: 'var(--text-primary)' }}>{r.client_name || '—'}</p>
+        <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{r.client_email}</p>
+    </>
+));
+const Pill = ({ status }) =><span className={`rounded-full border px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${STATUS[status]?.cls || ''}`}>{STATUS[status]?.label || status}</span>;
 
 /** Review panel: the client's request, who works on it, and the details the member entered (editable by staff) */
 function ReviewPanel({ role, req, members, onClose, onChanged }) {
@@ -67,12 +79,11 @@ function ReviewPanel({ role, req, members, onClose, onChanged }) {
                 <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
                     {/* Client's request */}
                     <div className="rounded-xl border border-[var(--border)] p-4 grid sm:grid-cols-2 gap-3 text-sm">
-                        <div><p className="text-xs uppercase tracking-wider font-semibold" style={{ color: 'var(--text-muted)' }}>Client</p>
-                            <p className="font-semibold" style={{ color: 'var(--text-primary)' }}>{req.client_name || '—'}</p>
-                            <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{req.client_email}</p></div>
+                        <div><p className="text-xs uppercase tracking-wider font-semibold" style={{ color: 'var(--text-muted)' }}>{req.source === 'client_analyzer' ? 'From Client Analyzer' : 'Client'}</p>
+                            <ClientCell role={role} r={req} /></div>
                         <div><p className="text-xs uppercase tracking-wider font-semibold" style={{ color: 'var(--text-muted)' }}>Budget / link · requested</p>
                             <p className="font-semibold" style={{ color: 'var(--success)' }}>{money(req.budget)} <span className="font-normal text-xs" style={{ color: 'var(--text-muted)' }}>· {fmt(req.created_at)}</span></p></div>
-                        <div className="sm:col-span-2"><p className="text-xs uppercase tracking-wider font-semibold" style={{ color: 'var(--text-muted)' }}>Client note</p>
+                        <div className="sm:col-span-2"><p className="text-xs uppercase tracking-wider font-semibold" style={{ color: 'var(--text-muted)' }}>{req.source === 'client_analyzer' ? 'Note' : 'Client note'}</p>
                             <p style={{ color: 'var(--text-secondary)' }}>{req.note || '—'}</p></div>
                         <div className="sm:col-span-2">
                             <a href={`https://${req.domain}`} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold inline-flex items-center gap-1" style={{ color: 'var(--primary-cyan)' }}>Open {req.domain}<ExternalLink size={11} /></a>
@@ -210,7 +221,7 @@ export function OutreachRequestsView({ role = 'manager' }) {
                         <Radar className="h-6 w-6" style={{ color: 'var(--primary-cyan)' }} /> Outreach Requests
                     </h2>
                     <p className="text-sm mt-1" style={{ color: 'var(--text-muted)' }}>
-                        Sites marketplace clients asked for. Assign each one to an Outreach Team member, review what they submit, then approve it to add the site.
+                        Sites marketplace clients asked for, and sites sent from the Client Analyzer. Assign each one to an Outreach Team member, review what they submit, then approve it to add the site.
                     </p>
                 </div>
                 <button onClick={load} className="p-2 rounded-lg border border-[var(--border)] hover:bg-[var(--surface-muted)]" title="Reload">
@@ -270,8 +281,7 @@ export function OutreachRequestsView({ role = 'manager' }) {
                                     </td>
                                     <td className="px-4 py-3 font-semibold" style={{ color: 'var(--success)' }}>{money(r.budget)}</td>
                                     <td className="px-4 py-3">
-                                        <p className="font-medium" style={{ color: 'var(--text-primary)' }}>{r.client_name || '—'}</p>
-                                        <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{r.client_email}</p>
+                                        <ClientCell role={role} r={r} />
                                         {role === 'manager' && r.client_id && (
                                             <Link to={`/manager/client-messages?client=${r.client_id}`} className="inline-flex items-center gap-1 text-xs font-semibold mt-1" style={{ color: 'var(--primary-cyan)' }}>
                                                 <MessageSquare size={12} />Message client
