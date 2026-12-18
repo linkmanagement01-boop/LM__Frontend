@@ -737,8 +737,8 @@ function ExplorePackages({ role, p, items, suggested = [], act, onClose }) {
                                                 {rec && <span className="text-[10px] font-bold uppercase rounded-full bg-violet-600 text-white px-2 py-0.5">Suggested</span>}
                                             </div>
                                             <p className="font-semibold mt-1" style={strong}>{k.name}</p>
-                                            <p className="text-2xl font-bold mt-1" style={strong}>{usd(k.price, 0)}</p>
-                                            <p className="text-xs" style={muted}>{k.links} link{k.links > 1 ? 's' : ''} · {k.delivery_days} days</p>
+                                            <p className="text-2xl font-bold mt-1" style={strong}>{usd(k.price, 0)}{k.per_link && <span className="text-sm font-medium" style={muted}> / link</span>}</p>
+                                            <p className="text-xs" style={muted}>{k.per_link ? 'Priced per link · added as 5 links' : k.category === 'press_release' ? '400+ media sites' : `${k.links} link${k.links > 1 ? 's' : ''}`} · {k.delivery_days} days</p>
                                             <ul className="text-xs mt-2 space-y-1 flex-1" style={{ color: 'var(--text-secondary)' }}>{k.features.slice(0, 5).map((f, i) => <li key={i} className="flex gap-1.5"><CheckCircle2 size={12} className="shrink-0 mt-0.5 text-emerald-500" />{f}</li>)}</ul>
                                             <button disabled={added} onClick={() => act('pkg', () => clientAnalyzerAPI.addPackage(role, p.id, k.code))}
                                                 className={`mt-3 premium-btn px-3 py-1.5 text-sm inline-flex items-center justify-center gap-1.5 ${added ? 'border border-[var(--border)] opacity-70' : 'premium-btn-primary'}`}>
@@ -813,7 +813,7 @@ function SuggestedPlan({ role, p, data, busy, running, cfg, onSuggest, act, onEx
                         <button onClick={onExplore} className="ml-3 normal-case font-semibold inline-flex items-center gap-1" style={{ color: 'var(--primary-cyan)' }}><Package size={12} />explore all packages</button></Head>
                     <div className="grid md:grid-cols-2 gap-3">{s.packages.map(k => (
                         <div key={k.code} className="rounded-xl border border-[var(--border)] p-3">
-                            <p className="font-semibold flex items-center gap-1.5" style={strong}><Package size={14} style={{ color: 'var(--primary-cyan)' }} />{k.name} · {usd(k.price, 0)}</p>
+                            <p className="font-semibold flex items-center gap-1.5" style={strong}><Package size={14} style={{ color: 'var(--primary-cyan)' }} />{k.quantity > 1 ? `${k.quantity} × ` : ''}{k.name} · {usd(k.price * (k.quantity || 1), 0)}</p>
                             <p className="text-xs" style={muted}>{k.category} · → {short(k.target_url)}</p>
                             {k.headline && <p className="text-sm mt-2" style={strong}>“{k.headline}”</p>}
                             {k.angle && <p className="text-xs mt-1" style={muted}>{k.angle}</p>}
