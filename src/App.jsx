@@ -15,8 +15,12 @@ import { AdminOrderDetails } from './admin/pages/orders/AdminOrderDetails.jsx';
 import { PriceCharts as AdminPriceCharts } from './admin/pages/PriceCharts.jsx';
 import { MarketplacePricing as AdminMarketplacePricing } from './admin/pages/MarketplacePricing.jsx';
 import { MarketplaceClients as AdminMarketplaceClients } from './admin/pages/MarketplaceClients.jsx';
+import { MarketplaceAudits as AdminMarketplaceAudits } from './admin/pages/MarketplaceAudits.jsx';
 import { ClientMessagesView as AdminClientMessages } from './manager/pages/ClientMessages.jsx';
 import { OutreachRequestsView as AdminOutreachRequests } from './manager/pages/OutreachRequests.jsx';
+import { ClientAnalyzerList, ClientAnalyzerProject } from './clientAnalyzer/ClientAnalyzer.jsx';
+import { ClientReport } from './clientAnalyzer/ClientReport.jsx';
+import { PackageOrdersView } from './components/PackageOrders.jsx';
 import { Bloggers as AdminBloggers } from './admin/pages/Bloggers.jsx';
 import { BloggerPerformance as AdminBloggerPerformance } from './admin/pages/BloggerPerformance.jsx';
 import { TeamMembers as AdminTeamMembers } from './admin/pages/TeamMembers.jsx';
@@ -107,6 +111,10 @@ function App() {
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/change-password" element={<ChangePasswordRedirect />} />
 
+        {/* Client Analyzer report – full page without the panel layout (print → PDF for the client) */}
+        <Route path="/admin/client-analyzer/:id/report" element={<ClientReport role="admin" />} />
+        <Route path="/manager/client-analyzer/:id/report" element={<ClientReport role="manager" />} />
+
         {/* Admin Routes */}
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<AdminDashboard />} />
@@ -118,8 +126,12 @@ function App() {
           <Route path="price-charts" element={<AdminPriceCharts />} />
           <Route path="marketplace-pricing" element={<AdminMarketplacePricing />} />
           <Route path="marketplace-clients" element={<AdminMarketplaceClients />} />
+          <Route path="marketplace-audits" element={<AdminMarketplaceAudits />} />
           <Route path="client-messages" element={<AdminClientMessages />} />
           <Route path="marketplace-outreach" element={<AdminOutreachRequests role="admin" />} />
+          <Route path="package-orders" element={<PackageOrdersView role="admin" />} />
+          <Route path="client-analyzer" element={<ClientAnalyzerList role="admin" />} />
+          <Route path="client-analyzer/:id" element={<ClientAnalyzerProject role="admin" />} />
           <Route path="team-members" element={<AdminTeamMembers />} />
           <Route path="team-members/add" element={<AddTeamMember />} />
           <Route path="users/:id/permissions" element={<AdminUserPermissions />} />

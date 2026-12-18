@@ -187,6 +187,37 @@ export const outreachAPI = {
   sendBack: async (role, id, note) => (await api.post(`/${role}/marketplace/outreach/${id}/send-back`, { note })).data,
 };
 
+// Client Analyzer (admin + manager) – role: 'admin' | 'manager'
+export const clientAnalyzerAPI = {
+  config: async (role) => (await api.get(`/${role}/client-analyzer/config`)).data,
+  teams: async (role) => (await api.get(`/${role}/client-analyzer/teams`)).data,
+  list: async (role, params = {}) => (await api.get(`/${role}/client-analyzer/projects`, { params })).data,
+  create: async (role, body) => (await api.post(`/${role}/client-analyzer/projects`, body)).data,
+  get: async (role, id) => (await api.get(`/${role}/client-analyzer/projects/${id}`)).data,
+  update: async (role, id, body) => (await api.put(`/${role}/client-analyzer/projects/${id}`, body)).data,
+  remove: async (role, id) => (await api.delete(`/${role}/client-analyzer/projects/${id}`)).data,
+  refresh: async (role, id, deep) => (await api.post(`/${role}/client-analyzer/projects/${id}/refresh`, { deep })).data,
+  addItems: async (role, id, items) => (await api.post(`/${role}/client-analyzer/projects/${id}/items`, { items })).data,
+  updateItem: async (role, id, itemId, body) => (await api.put(`/${role}/client-analyzer/projects/${id}/items/${itemId}`, body)).data,
+  removeItem: async (role, id, itemId) => (await api.delete(`/${role}/client-analyzer/projects/${id}/items/${itemId}`)).data,
+  pushOutreach: async (role, id, itemIds) => (await api.post(`/${role}/client-analyzer/projects/${id}/push-outreach`, { item_ids: itemIds })).data,
+  createOrder: async (role, id, body) => (await api.post(`/${role}/client-analyzer/projects/${id}/create-order`, body)).data,
+  buildContent: async (role, id, settings = {}) => (await api.post(`/${role}/client-analyzer/projects/${id}/content`, settings)).data, // { posts_per_month, months, start_month }
+  contentXlsx: async (role, id) => (await api.get(`/${role}/client-analyzer/projects/${id}/content.xlsx`, { responseType: 'blob', timeout: 120000 })).data,
+  suggestPlan: async (role, id) => (await api.post(`/${role}/client-analyzer/projects/${id}/suggest-plan`, {})).data,
+  addPackage: async (role, id, code, quantity = 1) => (await api.post(`/${role}/client-analyzer/projects/${id}/add-package`, { code, quantity })).data,
+  applyPlan: async (role, id, sections) => (await api.post(`/${role}/client-analyzer/projects/${id}/apply-plan`, sections ? { sections } : {})).data,
+};
+
+// Marketplace package orders (PBN / Press Release) – role: 'admin' | 'manager'
+export const packageOrdersAPI = {
+  list: async (role, params = {}) => (await api.get(`/${role}/package-orders`, { params })).data,
+  update: async (role, id, body) => (await api.put(`/${role}/package-orders/${id}`, body)).data, // { status?, report?, report_note?, deliver? }
+  cancel: async (role, id, reason) => (await api.post(`/${role}/package-orders/${id}/cancel`, { reason })).data,
+  packages: async (role) => (await api.get(`/${role}/packages`)).data,
+  savePackage: async (code, body) => (await api.put(`/admin/packages/${code}`, body)).data,
+};
+
 // Outreach Team panel (a member's own tasks)
 export const outreachTeamAPI = {
   dashboard: async () => (await api.get('/outreach/dashboard')).data,
@@ -219,6 +250,9 @@ export const adminAPI = {
   },
   // kind: 'normal' (Guest Post / Niche Edit prices) or 'fc' (FC prices)
   // Marketplace clients: plans + free sites
+  // Marketplace SEO Audits: clients' full audits (who, how paid, real cost) + the audit price
+  getMarketplaceAudits: async (params = {}) => (await api.get('/admin/marketplace/audits', { params })).data,
+  updateAuditPrice: async (audit) => (await api.put('/admin/marketplace/audit-price', { audit })).data,
   getMarketplaceClients: async (params = {}) => (await api.get('/admin/marketplace/clients', { params })).data,
   getMarketplaceClientPlan: async (id) => (await api.get(`/admin/marketplace/clients/${id}/plan`)).data,
   grantMarketplaceClientPro: async (id, note) => (await api.post(`/admin/marketplace/clients/${id}/grant-pro`, { note })).data,

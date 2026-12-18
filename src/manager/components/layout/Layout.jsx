@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { ModernSidebar } from '../../../components/ModernSidebar'; // Adjust path as needed, likely ../../../components/ModernSidebar
-import { Home, Package, Clock, AlertTriangle, MessageSquare, Globe, User, Users, MessagesSquare, Radar } from 'lucide-react';
+import { Home, Package, Clock, AlertTriangle, MessageSquare, Globe, User, Users, MessagesSquare, Radar, Target, PackageCheck } from 'lucide-react';
 import { supportAPI } from '../../../lib/api';
 import { useTrafficSuggestionCount } from '../../../components/TrafficSuggestions';
 
@@ -139,7 +139,22 @@ export const Layout = ({ children }) => {
       to: '/manager/outreach-requests',
       active: location.pathname === '/manager/outreach-requests',
       permissionKey: null
+    }, {
+      // PBN / press release packages clients bought – deliver the report
+      icon: <PackageCheck size={18} />,
+      label: 'Package Orders',
+      to: '/manager/package-orders',
+      active: location.pathname === '/manager/package-orders',
+      permissionKey: null
     }] : []),
+    {
+      // client URL → competitors, link gap and a link plan from our sites
+      icon: <Target size={18} />,
+      label: 'Client Analyzer',
+      to: '/manager/client-analyzer',
+      active: location.pathname.startsWith('/manager/client-analyzer'),
+      permissionKey: null
+    },
     {
       icon: <MessageSquare size={18} />,
       label: 'Threads',

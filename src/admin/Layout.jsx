@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Outlet, useLocation, Link, useNavigate } from 'react-router-dom';
 import { ModernSidebar } from '../components/ModernSidebar';
-import { LayoutGrid, TrendingUp, ShoppingCart, BarChart3, Users, Users2, Globe, Wallet, MoreHorizontal, Store, Crown, Radar } from 'lucide-react';
+import { LayoutGrid, TrendingUp, ShoppingCart, BarChart3, Users, Users2, Globe, Wallet, MoreHorizontal, Store, Crown, Radar, Target, Package, SearchCheck } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { useTrafficSuggestionCount } from '../components/TrafficSuggestions';
 
@@ -36,13 +36,16 @@ export function AdminLayout() {
     { icon: <TrendingUp size={20} />, label: 'Reporting', to: '/admin/reporting', active: pathname.startsWith('/admin/reporting') },
     { icon: <Users size={20} />, label: 'Bloggers Lists', to: '/admin/bloggers', active: pathname.startsWith('/admin/bloggers') },
     { icon: <ShoppingCart size={20} />, label: 'Orders', to: '/admin/orders', active: pathname.startsWith('/admin/orders') },
+    { icon: <Target size={20} />, label: 'Client Analyzer', to: '/admin/client-analyzer', active: pathname.startsWith('/admin/client-analyzer') },
     { icon: <BarChart3 size={20} />, label: 'Price Charts', to: '/admin/price-charts', active: pathname.startsWith('/admin/price-charts') },
     // Marketplace isn't live yet – menu shows only where VITE_MARKETPLACE_ENABLED=true
     ...(import.meta.env.VITE_MARKETPLACE_ENABLED === 'true'
       ? [{ icon: <Store size={20} />, label: 'Marketplace Pricing', to: '/admin/marketplace-pricing', active: pathname.startsWith('/admin/marketplace-pricing') },
         { icon: <Crown size={20} />, label: 'Marketplace Clients', to: '/admin/marketplace-clients', active: pathname.startsWith('/admin/marketplace-clients') },
         { icon: <Store size={20} />, label: 'Client Messages', to: '/admin/client-messages', active: pathname.startsWith('/admin/client-messages') },
-        { icon: <Radar size={20} />, label: 'Outreach Requests', to: '/admin/marketplace-outreach', active: pathname.startsWith('/admin/marketplace-outreach') }]
+        { icon: <Radar size={20} />, label: 'Outreach Requests', to: '/admin/marketplace-outreach', active: pathname.startsWith('/admin/marketplace-outreach') },
+        { icon: <Package size={20} />, label: 'Package Orders', to: '/admin/package-orders', active: pathname.startsWith('/admin/package-orders') },
+        { icon: <SearchCheck size={20} />, label: 'SEO Audits', to: '/admin/marketplace-audits', active: pathname.startsWith('/admin/marketplace-audits') }]
       : []),
     { icon: <Users2 size={20} />, label: 'Team Members', to: '/admin/team-members', active: pathname.startsWith('/admin/team-members') },
     {
@@ -122,7 +125,7 @@ export function AdminLayout() {
               </button>
               <div>
                 <h1 className="text-2xl font-bold mb-1 text-[var(--text-primary)] tracking-tight">
-                  {pathname === '/admin' ? 'Dashboard' : pathname.split('/').slice(-1)[0].replace('-', ' ').replace(/\b\w/g, c => c.toUpperCase())}
+                  {pathname === '/admin' ? 'Dashboard' : pathname.split('/').filter(s => s && !/^\d+$/.test(s)).slice(-1)[0].replace('-', ' ').replace(/\b\w/g, c => c.toUpperCase())}
                 </h1>
                 <p className="hidden md:block text-sm text-[var(--text-muted)]">Welcome back to your Link Management dashboard.</p>
               </div>
