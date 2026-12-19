@@ -55,7 +55,6 @@ export function AdminLayout() {
       hasDropdown: true,
       dropdownItems: [
         { label: 'Add Excel File', to: '/admin/sites/add-excel' },
-        { label: 'Create Account from Sites', to: '/admin/sites/create-account' },
         { label: 'Deleted Sites', to: '/admin/sites/deleted' },
         { label: 'Pending Bulk Upload Requests', to: '/admin/sites/pending-bulk' },
         { label: 'Link Completed', to: '/admin/sites/link-completed' },

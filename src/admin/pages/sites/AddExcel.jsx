@@ -138,7 +138,10 @@ export function AddExcel() {
                 inserted: data?.stats?.inserted || 0,
                 replaced: data?.stats?.replaced || 0,
                 ignored: data?.stats?.ignored || 0,
-                errors: data?.stats?.errors || []
+                errors: data?.stats?.errors || [],
+                accountsCreated: data?.stats?.accounts_created || 0,
+                accounts: data?.stats?.accounts || [],
+                accountErrors: data?.stats?.account_errors || []
             });
             setStep('result');
             toast.success('Import completed successfully!');
@@ -387,6 +390,29 @@ export function AddExcel() {
                             <div className="text-2xl font-bold text-[var(--text-muted)]">{resultStats.ignored}</div>
                             <div className="text-xs uppercase tracking-wider text-[var(--text-muted)]">Skipped</div>
                         </div>
+                    </div>
+                    <div className="w-full max-w-xl mb-6 text-left rounded-lg border border-[var(--border)] p-4">
+                        <div className="text-sm font-semibold text-[var(--text-primary)] mb-1">
+                            New blogger accounts created automatically: <span className="text-green-400">{resultStats.accountsCreated}</span>
+                        </div>
+                        {resultStats.accountsCreated > 0 ? (
+                            <>
+                                <div className="text-xs text-[var(--text-muted)] mb-2">Default password for these accounts is 12345678.</div>
+                                <ul className="text-xs text-[var(--text-secondary)] max-h-40 overflow-y-auto space-y-0.5">
+                                    {resultStats.accounts.map(a => <li key={a.id}>{a.email}</li>)}
+                                </ul>
+                            </>
+                        ) : (
+                            <div className="text-xs text-[var(--text-muted)]">Every email in this sheet already had an account.</div>
+                        )}
+                        {resultStats.accountErrors.length > 0 && (
+                            <div className="mt-2">
+                                <div className="text-xs font-semibold text-amber-400">No account made for:</div>
+                                <ul className="text-xs text-amber-300/80 max-h-32 overflow-y-auto">
+                                    {resultStats.accountErrors.map((e, i) => <li key={i}>{e}</li>)}
+                                </ul>
+                            </div>
+                        )}
                     </div>
                     <button
                         onClick={handleCancel}
