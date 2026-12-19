@@ -36,7 +36,6 @@ import { SiteSuggestions as AdminSiteSuggestions } from './admin/pages/sites/Sit
 import { TrafficLookup as AdminTrafficLookup } from './admin/pages/sites/TrafficLookup.jsx';
 import ContactFinder from './admin/pages/sites/ContactFinder.jsx';
 import { AddExcel } from './admin/pages/sites/AddExcel.jsx';
-import { CreateAccountFromSites } from './admin/pages/sites/CreateAccountFromSites.jsx';
 import { DeletedSites } from './admin/pages/sites/DeletedSites.jsx';
 import { PendingBulk } from './admin/pages/sites/PendingBulk.jsx';
 import { SitesList } from './admin/pages/sites/SitesList.jsx';
@@ -141,7 +140,6 @@ function App() {
           {/* Sites routes */}
           <Route path="sites/add-excel" element={<AddExcel />} />
           <Route path="sites/upload" element={<AddExcel />} />
-          <Route path="sites/create-account" element={<CreateAccountFromSites />} />
           <Route path="sites/deleted" element={<DeletedSites />} />
           <Route path="sites/pending-bulk" element={<PendingBulk />} />
           <Route path="sites/link-completed" element={<LinkCompleted />} />

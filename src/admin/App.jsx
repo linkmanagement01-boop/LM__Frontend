@@ -15,7 +15,6 @@ import { Settings } from './pages/Settings';
 
 // Sites pages
 import { AddExcel } from './pages/sites/AddExcel';
-import { CreateAccountFromSites } from './pages/sites/CreateAccountFromSites';
 import { DeletedSites } from './pages/sites/DeletedSites';
 import { PendingBulk } from './pages/sites/PendingBulk';
 import { SitesList } from './pages/sites/SitesList';
@@ -60,7 +59,6 @@ export function AdminRoutes() {
 
         {/* Sites routes */}
         <Route path="sites/add-excel" element={<AddExcel />} />
-        <Route path="sites/create-account" element={<CreateAccountFromSites />} />
         <Route path="sites/deleted" element={<DeletedSites />} />
         <Route path="sites/pending-bulk" element={<PendingBulk />} />
         <Route path="sites" element={<SitesList />} />

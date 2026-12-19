@@ -378,7 +378,7 @@ export function PendingBulk() {
                     <li><strong style={{ color: '#f59e0b' }}>Download</strong> the Excel file to review blogger's sites</li>
                     <li><strong style={{ color: '#22c55e' }}>Accept</strong> or <strong style={{ color: '#ef4444' }}>Reject</strong> the request</li>
                     <li>After accepting, go to <Link to="/admin/sites/add-excel" style={{ color: 'var(--primary-cyan, #00bcd4)' }}>Add Excel File</Link> to import the sites</li>
-                    <li>Then create blogger accounts from <Link to="/admin/sites/create-account" style={{ color: 'var(--primary-cyan, #00bcd4)' }}>Create Account</Link> page</li>
+                    <li>Blogger accounts for new emails are created automatically during the import (default password 12345678)</li>
                 </ol>
             </div>
         </div>
