@@ -348,6 +348,7 @@ export const adminAPI = {
     return response.data;
   },
 
+  getClientOrderDetail: async (orderId) => (await api.get(`/admin/client-orders/${orderId}`)).data,
   reassignClientOrder: async (orderId, managerId) => {
     const response = await api.put(`/admin/client-orders/${orderId}/reassign`, { manager_id: managerId });
     return response.data;

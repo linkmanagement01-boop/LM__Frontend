@@ -88,13 +88,14 @@ export const Layout = ({ children }) => {
       icon: <Package size={18} />,
       label: 'Orders',
       to: '/manager/orders/view',
-      active: location.pathname.startsWith('/manager/orders') || location.pathname.startsWith('/manager/client-orders'),
+      active: location.pathname.startsWith('/manager/orders') || (!MARKETPLACE_ON && location.pathname.startsWith('/manager/client-orders')),
       hasDropdown: true,
       permissionKey: 'orders',
       dropdownItems: [
         { label: 'Create New Order', to: '/manager/orders/create' },
         { label: 'View Orders', to: '/manager/orders/view' },
-        { label: 'Client Orders', to: '/manager/client-orders' }
+        // with the marketplace on, client orders live under "LinkBrain Orders"
+        ...(MARKETPLACE_ON ? [] : [{ label: 'Client Orders', to: '/manager/client-orders' }])
       ]
     },
     {
@@ -140,12 +141,18 @@ export const Layout = ({ children }) => {
       active: location.pathname === '/manager/outreach-requests',
       permissionKey: null
     }, {
-      // PBN / press release packages clients bought – deliver the report
+      // Everything clients order on LinkBrain, by type: sites (Guest Post / Niche Edit) and PBN / press release packages
       icon: <PackageCheck size={18} />,
-      label: 'Package Orders',
-      to: '/manager/package-orders',
-      active: location.pathname === '/manager/package-orders',
-      permissionKey: null
+      label: 'LinkBrain Orders',
+      to: '/manager/linkbrain-orders/guest-posts',
+      active: ['/manager/linkbrain-orders', '/manager/client-orders', '/manager/package-orders'].some(p => location.pathname.startsWith(p)),
+      hasDropdown: true,
+      permissionKey: null,
+      dropdownItems: [
+        { label: 'Guest Post Orders', to: '/manager/linkbrain-orders/guest-posts' },
+        { label: 'Niche Edit Orders', to: '/manager/linkbrain-orders/niche-edits' },
+        { label: 'Package Orders', to: '/manager/package-orders' }
+      ]
     }] : []),
     {
       // client URL → competitors, link gap and a link plan from our sites

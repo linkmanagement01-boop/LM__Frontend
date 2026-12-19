@@ -21,6 +21,8 @@ import { OutreachRequestsView as AdminOutreachRequests } from './manager/pages/O
 import { ClientAnalyzerList, ClientAnalyzerProject } from './clientAnalyzer/ClientAnalyzer.jsx';
 import { ClientReport } from './clientAnalyzer/ClientReport.jsx';
 import { PackageOrdersView } from './components/PackageOrders.jsx';
+import { ClientOrdersList } from './manager/pages/orders/ClientOrders.jsx';
+import { LinkBrainOrderDetail } from './admin/pages/LinkBrainOrderDetail.jsx';
 import { Bloggers as AdminBloggers } from './admin/pages/Bloggers.jsx';
 import { BloggerPerformance as AdminBloggerPerformance } from './admin/pages/BloggerPerformance.jsx';
 import { TeamMembers as AdminTeamMembers } from './admin/pages/TeamMembers.jsx';
@@ -130,6 +132,10 @@ function App() {
           <Route path="client-messages" element={<AdminClientMessages />} />
           <Route path="marketplace-outreach" element={<AdminOutreachRequests role="admin" />} />
           <Route path="package-orders" element={<PackageOrdersView role="admin" />} />
+          {/* LinkBrain Orders menu */}
+          <Route path="linkbrain-orders/guest-posts" element={<ClientOrdersList role="admin" orderType="guest-post" />} />
+          <Route path="linkbrain-orders/niche-edits" element={<ClientOrdersList role="admin" orderType="niche-edit" />} />
+          <Route path="linkbrain-orders/:id" element={<LinkBrainOrderDetail />} />
           <Route path="client-analyzer" element={<ClientAnalyzerList role="admin" />} />
           <Route path="client-analyzer/:id" element={<ClientAnalyzerProject role="admin" />} />
           <Route path="team-members" element={<AdminTeamMembers />} />
