@@ -109,6 +109,7 @@ export const ClientOrderDetails = () => {
     setOrder(data.order);
     setDetails((data.details || []).map(d => ({ ...d, brief: parseBrief(d.brief) })));
     setManagerNotes(data.order?.manager_notes || '');
+    notifyLinkBrainWaitingChanged(); // any action on the order can change the menu numbers
     return data;
   };
 

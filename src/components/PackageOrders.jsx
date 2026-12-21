@@ -3,6 +3,8 @@ import { Package, Search, RefreshCw, X, Loader2, Upload, Send, Save, XCircle, Ex
 import * as XLSX from 'xlsx';
 import { packageOrdersAPI } from '../lib/api';
 import { useToast } from '../context/ToastContext';
+import { useLocation } from 'react-router-dom';
+import { notifyLinkBrainWaitingChanged } from './LinkBrainWaiting';
 
 /**
  * Package Orders (admin + manager) – PBN / Press Release packages clients bought on the marketplace.
@@ -232,7 +234,10 @@ function PackagesEditor({ role }) {
 export function PackageOrdersView({ role = 'admin' }) {
     const { showError } = useToast();
     const [tab, setTab] = useState('orders');
-    const [status, setStatus] = useState('');
+    // the menu opens ?status=placed when new package orders are waiting
+    const { search: urlSearch } = useLocation();
+    const [status, setStatus] = useState(() => new URLSearchParams(urlSearch).get('status') || '');
+    useEffect(() => { const s = new URLSearchParams(urlSearch).get('status'); if (s !== null) { setStatus(s); setPage(1); } }, [urlSearch]);
     const [search, setSearch] = useState('');
     const [q, setQ] = useState('');
     const [page, setPage] = useState(1);
@@ -241,7 +246,7 @@ export function PackageOrdersView({ role = 'admin' }) {
     const [open, setOpen] = useState(null);
     useEffect(() => { const t = setTimeout(() => { setQ(search.trim()); setPage(1); }, 400); return () => clearTimeout(t); }, [search]);
     const load = useCallback(async () => {
-        try { setLoading(true); const d = await packageOrdersAPI.list(role, { status: status || undefined, search: q || undefined, page }); setData(d); return d; }
+        try { setLoading(true); const d = await packageOrdersAPI.list(role, { status: status || undefined, search: q || undefined, page }); setData(d); notifyLinkBrainWaitingChanged(); return d; }
         catch (e) { showError(errMsg(e, 'Failed to load package orders')); } finally { setLoading(false); }
     }, [role, status, q, page]); // eslint-disable-line react-hooks/exhaustive-deps
     useEffect(() => { load(); }, [load]);

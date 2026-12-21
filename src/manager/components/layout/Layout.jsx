@@ -4,7 +4,7 @@ import { ModernSidebar } from '../../../components/ModernSidebar'; // Adjust pat
 import { Home, Package, Clock, AlertTriangle, MessageSquare, Globe, User, Users, MessagesSquare, Radar, Target, PackageCheck } from 'lucide-react';
 import { supportAPI } from '../../../lib/api';
 import { useTrafficSuggestionCount } from '../../../components/TrafficSuggestions';
-import { useLinkBrainWaitingCounts, waitingLink } from '../../../components/LinkBrainWaiting';
+import { useLinkBrainWaitingCounts, waitingLink, packagesLink } from '../../../components/LinkBrainWaiting';
 
 const MARKETPLACE_ON = import.meta.env.VITE_MARKETPLACE_ENABLED === 'true';
 import { useAuth } from '../../../auth/AuthContext.jsx'; // Adjust path if needed
@@ -155,7 +155,7 @@ export const Layout = ({ children }) => {
       dropdownItems: [
         { label: 'Guest Post Orders', to: waitingLink('/manager/linkbrain-orders/guest-posts', waiting.guest_post), badge: waiting.guest_post },
         { label: 'Niche Edit Orders', to: waitingLink('/manager/linkbrain-orders/niche-edits', waiting.niche_edit), badge: waiting.niche_edit },
-        { label: 'Package Orders', to: '/manager/package-orders' }
+        { label: 'Package Orders', to: packagesLink('/manager/package-orders', waiting.packages), badge: waiting.packages }
       ]
     }] : []),
     {
