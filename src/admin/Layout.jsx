@@ -4,6 +4,7 @@ import { ModernSidebar } from '../components/ModernSidebar';
 import { LayoutGrid, TrendingUp, ShoppingCart, BarChart3, Users, Users2, Globe, Wallet, MoreHorizontal, Store, Crown, Radar, Target, Package, SearchCheck } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { useTrafficSuggestionCount } from '../components/TrafficSuggestions';
+import { useLinkBrainWaitingCounts, waitingLink } from '../components/LinkBrainWaiting';
 
 export function AdminLayout() {
   const { pathname } = useLocation();
@@ -11,6 +12,8 @@ export function AdminLayout() {
   const { logout, user } = useAuth();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const suggestionCount = useTrafficSuggestionCount('admin');
+  // LinkBrain orders waiting for a manager to approve / reject the blogger's link (all managers)
+  const waiting = useLinkBrainWaitingCounts('admin', import.meta.env.VITE_MARKETPLACE_ENABLED === 'true');
 
   // popups rendered into <body> (hover cards, batch progress) follow the violet theme too
   useEffect(() => {
@@ -50,9 +53,10 @@ export function AdminLayout() {
           label: 'LinkBrain Orders',
           active: pathname.startsWith('/admin/linkbrain-orders') || pathname.startsWith('/admin/package-orders'),
           hasDropdown: true,
+          badge: waiting.total,
           dropdownItems: [
-            { label: 'Guest Post Orders', to: '/admin/linkbrain-orders/guest-posts' },
-            { label: 'Niche Edit Orders', to: '/admin/linkbrain-orders/niche-edits' },
+            { label: 'Guest Post Orders', to: waitingLink('/admin/linkbrain-orders/guest-posts', waiting.guest_post), badge: waiting.guest_post },
+            { label: 'Niche Edit Orders', to: waitingLink('/admin/linkbrain-orders/niche-edits', waiting.niche_edit), badge: waiting.niche_edit },
             { label: 'Package Orders', to: '/admin/package-orders' }
           ]
         },

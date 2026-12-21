@@ -35,7 +35,8 @@ const NavItem = ({
   items = [],
   onClick,
   collapsed = false,
-  onMobileClose
+  onMobileClose,
+  badge
 }) => {
   const actualDropdownItems = dropdownItems.length > 0 ? dropdownItems : items;
   const actuallyHasDropdown = hasDropdown || actualDropdownItems.length > 0;
@@ -70,6 +71,11 @@ const NavItem = ({
             {label}
           </motion.span>
         )}
+        {badge ? (
+          collapsed
+            ? <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-amber-500" />
+            : <span title="Waiting for your approval" className="ml-auto min-w-[20px] h-5 px-1.5 rounded-full bg-amber-500 text-white text-[11px] font-bold flex items-center justify-center">{badge}</span>
+        ) : null}
       </div>
       {!collapsed && actuallyHasDropdown && (
         <motion.div
@@ -287,6 +293,7 @@ export const ModernSidebar = ({
                 items={item.items}
                 collapsed={collapsed}
                 onMobileClose={onMobileClose}
+                badge={item.badge}
                 onClick={collapsed && (item.hasDropdown || (item.items && item.items.length > 0)) ? () => setCollapsed(false) : undefined} 
               />
             ))}

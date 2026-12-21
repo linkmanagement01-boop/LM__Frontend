@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLinkBrainWaitingCounts } from '../../../components/LinkBrainWaiting';
 import { Layout } from '../../components/layout/Layout';
 import { managerAPI, adminAPI } from '../../../lib/api';
 import { Users, Clock, Send, CheckCircle, Package, ChevronRight, ChevronLeft, RefreshCw, ShoppingBag, FileText, Link2, Store, Globe, UserCheck } from 'lucide-react';
@@ -18,6 +19,7 @@ const TONES = {
 };
 
 const STATUS_CONFIG = {
+  waiting_approval: { label: 'Waiting for Approval', color: 'amber', icon: <Clock size={13} /> },
   pending_review: { label: 'Pending Review', color: 'amber', icon: <Clock size={13} /> },
   sent_to_writer: { label: 'With Writer', color: 'blue', icon: <Package size={13} /> },
   writer_approved: { label: 'Writer Approved', color: 'indigo', icon: <CheckCircle size={13} /> },
@@ -29,7 +31,7 @@ const STATUS_CONFIG = {
   rejected: { label: 'Rejected & Refunded', color: 'red', icon: null }
 };
 
-const FILTERS = ['', 'pending_review', 'sent_to_writer', 'writer_approved', 'blogger_approved'];
+const FILTERS = ['', 'waiting_approval', 'pending_review', 'sent_to_writer', 'writer_approved', 'blogger_approved'];
 
 export const Badge = ({ tone = 'gray', children, className = '' }) => (
   <span className={`inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-full font-semibold border ${TONES[tone] || TONES.gray} ${className}`}>{children}</span>
@@ -51,7 +53,11 @@ export const ClientOrdersList = ({ role = 'manager', orderType }) => {
   const [title, subtitle] = TITLES[orderType] || ['Client Orders', 'Review and process orders submitted by clients'];
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [statusFilter, setStatusFilter] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const statusFilter = searchParams.get('status') || '';
+  const setStatusFilter = (s) => setSearchParams(s ? { status: s } : {});
+  const waiting = useLinkBrainWaitingCounts(isAdmin ? 'admin' : 'manager', !!orderType);
+  const waitingHere = orderType === 'niche-edit' ? waiting.niche_edit : orderType === 'guest-post' ? waiting.guest_post : 0;
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
@@ -73,7 +79,7 @@ export const ClientOrdersList = ({ role = 'manager', orderType }) => {
     }
   };
 
-  useEffect(() => { setPage(1); setStatusFilter(''); }, [orderType]);
+  useEffect(() => { setPage(1); }, [orderType, statusFilter]);
   useEffect(() => { fetchOrders(); }, [page, statusFilter, orderType]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const getDisplayStatus = (order) => {
@@ -125,6 +131,9 @@ export const ClientOrdersList = ({ role = 'manager', orderType }) => {
                 : 'bg-[var(--surface)] text-[var(--text-secondary)] border-[var(--border)] hover:border-[var(--primary-cyan)] hover:text-[var(--primary-cyan)]'}`}
             >
               {status ? STATUS_CONFIG[status]?.label || status : 'All Orders'}
+              {status === 'waiting_approval' && waitingHere > 0 && (
+                <span className="ml-2 inline-flex min-w-[20px] h-5 px-1.5 rounded-full bg-amber-500 text-white text-[11px] font-bold items-center justify-center">{waitingHere}</span>
+              )}
             </button>
           ))}
         </div>

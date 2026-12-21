@@ -4,6 +4,7 @@ import { ModernSidebar } from '../../../components/ModernSidebar'; // Adjust pat
 import { Home, Package, Clock, AlertTriangle, MessageSquare, Globe, User, Users, MessagesSquare, Radar, Target, PackageCheck } from 'lucide-react';
 import { supportAPI } from '../../../lib/api';
 import { useTrafficSuggestionCount } from '../../../components/TrafficSuggestions';
+import { useLinkBrainWaitingCounts, waitingLink } from '../../../components/LinkBrainWaiting';
 
 const MARKETPLACE_ON = import.meta.env.VITE_MARKETPLACE_ENABLED === 'true';
 import { useAuth } from '../../../auth/AuthContext.jsx'; // Adjust path if needed
@@ -75,6 +76,8 @@ export const Layout = ({ children }) => {
   }, []);
 
   const suggestionCount = useTrafficSuggestionCount('manager');
+  // LinkBrain orders a blogger has submitted – waiting for this manager to approve / reject
+  const waiting = useLinkBrainWaitingCounts('manager', MARKETPLACE_ON);
 
   const allNavItems = useMemo(() => [
     {
@@ -148,9 +151,10 @@ export const Layout = ({ children }) => {
       active: ['/manager/linkbrain-orders', '/manager/client-orders', '/manager/package-orders'].some(p => location.pathname.startsWith(p)),
       hasDropdown: true,
       permissionKey: null,
+      badge: waiting.total,
       dropdownItems: [
-        { label: 'Guest Post Orders', to: '/manager/linkbrain-orders/guest-posts' },
-        { label: 'Niche Edit Orders', to: '/manager/linkbrain-orders/niche-edits' },
+        { label: 'Guest Post Orders', to: waitingLink('/manager/linkbrain-orders/guest-posts', waiting.guest_post), badge: waiting.guest_post },
+        { label: 'Niche Edit Orders', to: waitingLink('/manager/linkbrain-orders/niche-edits', waiting.niche_edit), badge: waiting.niche_edit },
         { label: 'Package Orders', to: '/manager/package-orders' }
       ]
     }] : []),
@@ -189,7 +193,7 @@ export const Layout = ({ children }) => {
       active: location.pathname === '/manager/profile' || location.pathname === '/manager/profile/',
       permissionKey: 'profile'
     }
-  ], [location.pathname, supportUnread, suggestionCount]);
+  ], [location.pathname, supportUnread, suggestionCount, waiting]);
 
   const navItems = useMemo(() => {
     if (!permissions) return allNavItems;

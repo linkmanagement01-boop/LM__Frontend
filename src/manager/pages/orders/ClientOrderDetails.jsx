@@ -7,6 +7,7 @@ import {
   ExternalLink, XCircle, Store, PenLine, Upload, Mail, CalendarDays, DollarSign, MessageSquare
 } from 'lucide-react';
 import { Badge } from './ClientOrders';
+import { notifyLinkBrainWaitingChanged } from '../../../components/LinkBrainWaiting';
 
 const STATUS_CONFIG = {
   pending_review: { label: 'Pending Review', color: 'amber' },
@@ -231,6 +232,7 @@ export const ClientOrderDetails = () => {
       setSuccess('');
       await managerAPI.finalizeFromBlogger(processDetailId);
       setSuccess('Blogger submission approved and credited!');
+      notifyLinkBrainWaitingChanged();
       await loadOrder();
     } catch (err) {
       setError(err.message || 'Failed to approve blogger submission');
@@ -249,6 +251,7 @@ export const ClientOrderDetails = () => {
       setSuccess('');
       await managerAPI.rejectBloggerSubmission(processDetailId, reason.trim());
       setSuccess('Blogger submission rejected and sent back.');
+      notifyLinkBrainWaitingChanged();
       await loadOrder();
     } catch (err) {
       setError(err.message || 'Failed to reject blogger submission');
