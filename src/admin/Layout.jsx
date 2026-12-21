@@ -44,7 +44,18 @@ export function AdminLayout() {
         { icon: <Crown size={20} />, label: 'Marketplace Clients', to: '/admin/marketplace-clients', active: pathname.startsWith('/admin/marketplace-clients') },
         { icon: <Store size={20} />, label: 'Client Messages', to: '/admin/client-messages', active: pathname.startsWith('/admin/client-messages') },
         { icon: <Radar size={20} />, label: 'Outreach Requests', to: '/admin/marketplace-outreach', active: pathname.startsWith('/admin/marketplace-outreach') },
-        { icon: <Package size={20} />, label: 'Package Orders', to: '/admin/package-orders', active: pathname.startsWith('/admin/package-orders') },
+        {
+          // Everything clients order on LinkBrain, by type – easy to find and track
+          icon: <Package size={20} />,
+          label: 'LinkBrain Orders',
+          active: pathname.startsWith('/admin/linkbrain-orders') || pathname.startsWith('/admin/package-orders'),
+          hasDropdown: true,
+          dropdownItems: [
+            { label: 'Guest Post Orders', to: '/admin/linkbrain-orders/guest-posts' },
+            { label: 'Niche Edit Orders', to: '/admin/linkbrain-orders/niche-edits' },
+            { label: 'Package Orders', to: '/admin/package-orders' }
+          ]
+        },
         { icon: <SearchCheck size={20} />, label: 'SEO Audits', to: '/admin/marketplace-audits', active: pathname.startsWith('/admin/marketplace-audits') }]
       : []),
     { icon: <Users2 size={20} />, label: 'Team Members', to: '/admin/team-members', active: pathname.startsWith('/admin/team-members') },

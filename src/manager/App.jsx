@@ -68,6 +68,9 @@ export function ManagerRoutes() {
 
       {/* Client Orders */}
       <Route path="client-orders" element={<ClientOrders />} />
+      {/* LinkBrain Orders menu */}
+      <Route path="linkbrain-orders/guest-posts" element={<ClientOrders orderType="guest-post" />} />
+      <Route path="linkbrain-orders/niche-edits" element={<ClientOrders orderType="niche-edit" />} />
       <Route path="client-orders/:id" element={<ClientOrderDetails />} />
 
       {/* Profile */}

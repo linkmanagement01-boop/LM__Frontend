@@ -347,7 +347,7 @@ export const ClientOrderDetails = () => {
         {/* Header */}
         <div className="premium-card p-6">
           <div className="flex items-start gap-4 flex-wrap">
-            <button onClick={() => navigate('/manager/client-orders')} className="p-2 rounded-lg border border-[var(--border)] hover:bg-[var(--surface-muted)] transition-colors" aria-label="Back to client orders">
+            <button onClick={() => navigate(`/manager/linkbrain-orders/${order?.order_type === 'Niche Edit' ? 'niche-edits' : 'guest-posts'}`)} className="p-2 rounded-lg border border-[var(--border)] hover:bg-[var(--surface-muted)] transition-colors" aria-label="Back to client orders">
               <ArrowLeft className="h-5 w-5 text-[var(--text-secondary)]" />
             </button>
             <div className="flex-1 min-w-0">
