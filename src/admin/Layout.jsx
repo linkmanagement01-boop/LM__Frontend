@@ -4,7 +4,7 @@ import { ModernSidebar } from '../components/ModernSidebar';
 import { LayoutGrid, TrendingUp, ShoppingCart, BarChart3, Users, Users2, Globe, Wallet, MoreHorizontal, Store, Crown, Radar, Target, Package, SearchCheck } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { useTrafficSuggestionCount } from '../components/TrafficSuggestions';
-import { useLinkBrainWaitingCounts, waitingLink } from '../components/LinkBrainWaiting';
+import { useLinkBrainWaitingCounts, waitingLink, packagesLink } from '../components/LinkBrainWaiting';
 
 export function AdminLayout() {
   const { pathname } = useLocation();
@@ -57,7 +57,7 @@ export function AdminLayout() {
           dropdownItems: [
             { label: 'Guest Post Orders', to: waitingLink('/admin/linkbrain-orders/guest-posts', waiting.guest_post), badge: waiting.guest_post },
             { label: 'Niche Edit Orders', to: waitingLink('/admin/linkbrain-orders/niche-edits', waiting.niche_edit), badge: waiting.niche_edit },
-            { label: 'Package Orders', to: '/admin/package-orders' }
+            { label: 'Package Orders', to: packagesLink('/admin/package-orders', waiting.packages), badge: waiting.packages }
           ]
         },
         { icon: <SearchCheck size={20} />, label: 'SEO Audits', to: '/admin/marketplace-audits', active: pathname.startsWith('/admin/marketplace-audits') }]

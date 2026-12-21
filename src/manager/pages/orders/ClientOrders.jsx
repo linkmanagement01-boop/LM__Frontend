@@ -19,6 +19,7 @@ const TONES = {
 };
 
 const STATUS_CONFIG = {
+  needs_action: { label: 'Needs Your Action', color: 'amber', icon: <Clock size={13} /> },
   waiting_approval: { label: 'Waiting for Approval', color: 'amber', icon: <Clock size={13} /> },
   pending_review: { label: 'Pending Review', color: 'amber', icon: <Clock size={13} /> },
   sent_to_writer: { label: 'With Writer', color: 'blue', icon: <Package size={13} /> },
@@ -31,7 +32,7 @@ const STATUS_CONFIG = {
   rejected: { label: 'Rejected & Refunded', color: 'red', icon: null }
 };
 
-const FILTERS = ['', 'waiting_approval', 'pending_review', 'sent_to_writer', 'writer_approved', 'blogger_approved'];
+const FILTERS = ['', 'needs_action', 'pending_review', 'sent_to_writer', 'writer_approved', 'blogger_approved'];
 
 export const Badge = ({ tone = 'gray', children, className = '' }) => (
   <span className={`inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-full font-semibold border ${TONES[tone] || TONES.gray} ${className}`}>{children}</span>
@@ -131,7 +132,7 @@ export const ClientOrdersList = ({ role = 'manager', orderType }) => {
                 : 'bg-[var(--surface)] text-[var(--text-secondary)] border-[var(--border)] hover:border-[var(--primary-cyan)] hover:text-[var(--primary-cyan)]'}`}
             >
               {status ? STATUS_CONFIG[status]?.label || status : 'All Orders'}
-              {status === 'waiting_approval' && waitingHere > 0 && (
+              {status === 'needs_action' && waitingHere > 0 && (
                 <span className="ml-2 inline-flex min-w-[20px] h-5 px-1.5 rounded-full bg-amber-500 text-white text-[11px] font-bold items-center justify-center">{waitingHere}</span>
               )}
             </button>
