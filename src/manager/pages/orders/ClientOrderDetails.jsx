@@ -155,6 +155,8 @@ export const ClientOrderDetails = () => {
           insert_after: d.insert_after,
           insert_statement: d.insert_statement,
           insert_before: d.insert_before || '',
+          replace_text: d.replace_text || '',
+          replace_with: d.replace_with || '',
           note: d.note,
           // Marketplace Guest Post content source + writing brief (saved only while the order is in review)
           ...(d.content_by ? { content_by: d.content_by, brief: d.brief } : {})
@@ -625,6 +627,15 @@ export const ClientOrderDetails = () => {
                           <Field label="Insert Statement (text to add)">
                             <textarea className="premium-input w-full min-h-[80px]" rows={3} placeholder="New sentence with the anchor..."
                               value={d.insert_statement || ''} onChange={(e) => handleFieldChange(d.id, 'insert_statement', e.target.value)} disabled={!canEditFields} />
+                          </Field>
+                          <div className="hidden md:block" />
+                          <Field label="Replace Text (existing text)">
+                            <textarea className="premium-input w-full min-h-[80px]" rows={3} placeholder="Existing text in the post to replace..."
+                              value={d.replace_text || ''} onChange={(e) => handleFieldChange(d.id, 'replace_text', e.target.value)} disabled={!canEditFields} />
+                          </Field>
+                          <Field label="Replace With">
+                            <textarea className="premium-input w-full min-h-[80px]" rows={3} placeholder="New text to put in its place..."
+                              value={d.replace_with || ''} onChange={(e) => handleFieldChange(d.id, 'replace_with', e.target.value)} disabled={!canEditFields} />
                           </Field>
                         </div>
                       </Section>
