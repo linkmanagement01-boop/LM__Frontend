@@ -154,6 +154,7 @@ export const ClientOrderDetails = () => {
           post_url: d.post_url,
           insert_after: d.insert_after,
           insert_statement: d.insert_statement,
+          insert_before: d.insert_before || '',
           note: d.note,
           // Marketplace Guest Post content source + writing brief (saved only while the order is in review)
           ...(d.content_by ? { content_by: d.content_by, brief: d.brief } : {})
@@ -617,7 +618,11 @@ export const ClientOrderDetails = () => {
                             <textarea className="premium-input w-full min-h-[80px]" rows={3} placeholder="Existing text after which the link goes..."
                               value={d.insert_after || ''} onChange={(e) => handleFieldChange(d.id, 'insert_after', e.target.value)} disabled={!canEditFields} />
                           </Field>
-                          <Field label="Insert Statement">
+                          <Field label="Insert Before">
+                            <textarea className="premium-input w-full min-h-[80px]" rows={3} placeholder="Existing text before which the link goes..."
+                              value={d.insert_before || ''} onChange={(e) => handleFieldChange(d.id, 'insert_before', e.target.value)} disabled={!canEditFields} />
+                          </Field>
+                          <Field label="Insert Statement (text to add)">
                             <textarea className="premium-input w-full min-h-[80px]" rows={3} placeholder="New sentence with the anchor..."
                               value={d.insert_statement || ''} onChange={(e) => handleFieldChange(d.id, 'insert_statement', e.target.value)} disabled={!canEditFields} />
                           </Field>
