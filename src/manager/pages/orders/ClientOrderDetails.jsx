@@ -601,6 +601,13 @@ export const ClientOrderDetails = () => {
                       </Section>
                     ) : (
                       <Section title="Niche edit placement" icon={Link2} tone="teal">
+                        {d.brief?.choose_post && (
+                          <p className={`mb-3 text-sm rounded-lg border px-3 py-2 ${d.post_url ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-800'}`}>
+                            {d.post_url
+                              ? 'The client asked us to choose the post – post selected.'
+                              : <>The client asked <b>us to choose the post</b>. Pick a suitable existing post on {d.root_domain || d.website || 'this site'} and enter its URL below before pushing to the blogger.</>}
+                          </p>
+                        )}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <Field label="Post URL (existing article)" required className="md:col-span-2">
                             <UrlInput value={d.post_url} placeholder="https://blog.com/existing-post" disabled={!canEditFields}
