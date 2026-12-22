@@ -139,11 +139,8 @@ export const ClientOrderDetails = () => {
     setDetails(prev => prev.map(d => d.id === detailId ? { ...d, brief: { ...d.brief, [key]: value } } : d));
   };
 
-  const handleSave = async () => {
-    try {
-      setSaving(true);
-      setError('');
-      await managerAPI.updateClientOrder(id, {
+  // Saves what is on screen (used by Save Changes, and before Push / Send to Writer so typed edits aren't lost)
+  const saveDetails = () => managerAPI.updateClientOrder(id, {
         manager_notes: managerNotes,
         details: details.map(d => ({
           id: d.id,
@@ -162,6 +159,12 @@ export const ClientOrderDetails = () => {
           ...(d.content_by ? { content_by: d.content_by, brief: d.brief } : {})
         }))
       });
+
+  const handleSave = async () => {
+    try {
+      setSaving(true);
+      setError('');
+      await saveDetails();
       await loadOrder();
       setSuccess('Changes saved successfully');
       setTimeout(() => setSuccess(''), 3000);
@@ -177,6 +180,7 @@ export const ClientOrderDetails = () => {
     try {
       setPushing(true);
       setError('');
+      if (canEditFields) await saveDetails(); // the server pushes what is saved, so save typed edits first
       let result;
       if (isWriterApproved) {
         result = await managerAPI.pushToBloggers(order.linked_new_order_id, sendEmail);
@@ -201,6 +205,7 @@ export const ClientOrderDetails = () => {
     try {
       setDelegating(true);
       setError('');
+      if (canEditFields) await saveDetails();
       await managerAPI.sendClientOrderToWriter(id, selectedWriter, writerInstructions);
       setSuccess('Client order successfully delegated to writer!');
       await loadOrder();
