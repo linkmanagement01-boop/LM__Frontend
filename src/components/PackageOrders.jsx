@@ -19,6 +19,7 @@ const STATUSES = [
 ];
 const ST = Object.fromEntries(STATUSES.map(([k, l, c]) => [k, { label: l, cls: c }]));
 const Pill = ({ s }) => <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${ST[s]?.cls || ''}`}>{ST[s]?.label || s}</span>;
+const ReadyPill = () => <span className="rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap bg-emerald-50 text-emerald-700 border-emerald-200">Ready to review</span>;
 const money = (n) => `$${Number(n || 0).toFixed(2)}`;
 const fmt = (d) => (d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—');
 const muted = { color: 'var(--text-muted)' };
@@ -113,7 +114,7 @@ function OrderPanel({ role, order, onClose, onChanged }) {
                 <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-[var(--border)]">
                     <div className="min-w-0">
                         <h3 className="text-lg font-bold flex items-center gap-2" style={strong}><Package size={18} style={{ color: 'var(--primary-cyan)' }} />{order.order_number}</h3>
-                        <div className="flex flex-wrap items-center gap-2 mt-1 text-sm" style={muted}><Pill s={order.status} /><span>{order.quantity > 1 ? `${order.quantity} × ` : ''}{order.package_name} · {money(order.total_price)}</span></div>
+                        <div className="flex flex-wrap items-center gap-2 mt-1 text-sm" style={muted}><Pill s={order.status} />{order.ready_for_review && <ReadyPill />}<span>{order.quantity > 1 ? `${order.quantity} × ` : ''}{order.package_name} · {money(order.total_price)}</span></div>
                     </div>
                     <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-[var(--surface-muted)]"><X size={20} /></button>
                 </div>
@@ -191,8 +192,21 @@ function OrderPanel({ role, order, onClose, onChanged }) {
                                     </button>
                                     <span className="text-xs" style={muted}>{order.partner_sent_at ? `✓ Sent to ${order.partner_name || 'Rajbir'} on ${fmt(order.partner_sent_at)}` : 'Fill the title and the doc link, then send.'}</span>
                                 </div>
+                                {order.partner_sheet_url && (
+                                    <div className="mt-3 pt-3 border-t border-[var(--border)] text-sm space-y-2">
+                                        <p className="flex flex-wrap items-center gap-1.5"><span className="font-semibold" style={strong}>Report sheet:</span><UrlLink url={order.partner_sheet_url} /></p>
+                                        {order.partner_done_at
+                                            ? <p className="rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-emerald-800 inline-flex items-center gap-1.5"><CheckCircle2 size={15} />{order.partner_name || 'Rajbir'} marked it done on {fmt(order.partner_done_at)} – the links are in the report below. Review them and deliver.</p>
+                                            : <p className="text-xs" style={muted}>Waiting for {order.partner_name || 'Rajbir'} to add the links and click Done in the email.</p>}
+                                        <button disabled={!!busy} onClick={() => act('import', async () => { const d = await packageOrdersAPI.importSheet(role, order.id); if (d.order?.report) setReport(d.order.report); return d; })}
+                                            className="premium-btn px-3 py-1.5 border border-[var(--border)] text-sm inline-flex items-center gap-1.5 disabled:opacity-50">
+                                            {busy === 'import' ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}Read links from the sheet now
+                                        </button>
+                                    </div>
+                                )}
                             </div>
                         )}
+                        {kind === 'pr' && closed && order.partner_sheet_url && <p className="text-sm mb-2 flex flex-wrap items-center gap-1.5"><span className="font-semibold" style={strong}>Report sheet:</span><UrlLink url={order.partner_sheet_url} /></p>}
                         {kind === 'pr' && closed && report.title && <p className="text-sm font-semibold mb-2" style={strong}>{report.title}</p>}
                         {report.rows.length > 0 ? (
                             <div className="rounded-xl border border-[var(--border)] overflow-auto max-h-[320px]"><table className="w-full text-xs">
@@ -302,7 +316,7 @@ function PackagesEditor({ role }) {
 export function PackageOrdersView({ role = 'admin' }) {
     const { showError } = useToast();
     const [tab, setTab] = useState('orders');
-    // the menu opens ?status=placed when new package orders are waiting
+    // the menu opens ?status=needs_action when new orders / finished press releases are waiting
     const { search: urlSearch } = useLocation();
     const [status, setStatus] = useState(() => new URLSearchParams(urlSearch).get('status') || '');
     useEffect(() => { const s = new URLSearchParams(urlSearch).get('status'); if (s !== null) { setStatus(s); setPage(1); } }, [urlSearch]);
@@ -319,6 +333,7 @@ export function PackageOrdersView({ role = 'admin' }) {
     }, [role, status, q, page]); // eslint-disable-line react-hooks/exhaustive-deps
     useEffect(() => { load(); }, [load]);
     const counts = data?.counts || {};
+    const extra = data?.extra_counts || {};
     const pg = data?.pagination;
 
     return (
@@ -337,7 +352,7 @@ export function PackageOrdersView({ role = 'admin' }) {
             </div>
             {tab === 'packages' ? <PackagesEditor role={role} /> : (<>
                 <div className="flex flex-wrap gap-2">
-                    {[['', 'All', Object.values(counts).reduce((a, b) => a + b, 0)], ...STATUSES.map(([k, l]) => [k, l, counts[k] || 0])].map(([k, l, n]) => (
+                    {[['', 'All', Object.values(counts).reduce((a, b) => a + b, 0)], ['needs_action', 'Needs action', extra.needs_action || 0], ['ready', 'Ready to review', extra.ready || 0], ...STATUSES.map(([k, l]) => [k, l, counts[k] || 0])].map(([k, l, n]) => (
                         <button key={k || 'all'} onClick={() => { setStatus(k); setPage(1); }}
                             className={`px-3.5 py-1.5 rounded-lg text-sm font-semibold border ${status === k ? 'bg-[var(--primary-cyan)] text-white border-transparent' : 'border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-muted)]'}`}>{l} <span className="opacity-70">({n})</span></button>
                     ))}
@@ -360,7 +375,7 @@ export function PackageOrdersView({ role = 'admin' }) {
                                         <td className="px-4 py-3"><p style={strong}>{o.client_name || '—'}</p><p className="text-xs" style={muted}>{o.client_email}</p></td>
                                         <td className="px-4 py-3 max-w-[220px]"><a href={o.target_url} target="_blank" rel="noopener noreferrer" className="text-xs break-all inline-flex items-center gap-1 hover:underline" style={{ color: 'var(--primary-cyan)' }}>{o.target_url}<ExternalLink size={10} /></a></td>
                                         <td className="px-4 py-3 font-semibold" style={{ color: 'var(--success)' }}>{money(o.total_price)}</td>
-                                        <td className="px-4 py-3"><Pill s={o.status} /></td>
+                                        <td className="px-4 py-3"><div className="flex flex-col items-start gap-1"><Pill s={o.status} />{o.ready_for_review && <ReadyPill />}</div></td>
                                         <td className="px-4 py-3 text-right"><button onClick={() => setOpen(o)} className={`text-sm font-semibold ${['placed', 'in_progress'].includes(o.status) ? 'premium-btn premium-btn-primary px-3 py-1.5' : ''}`} style={['placed', 'in_progress'].includes(o.status) ? undefined : { color: 'var(--primary-cyan)' }}>{['placed', 'in_progress'].includes(o.status) ? 'Deliver' : 'View'}</button></td>
                                     </tr>))}</tbody>
                     </table></div>

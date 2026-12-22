@@ -28,4 +28,4 @@ export function useLinkBrainWaitingCounts(role, enabled = true) {
 
 // Menu link: open straight on the orders that need action when there are some
 export const waitingLink = (base, n) => (n > 0 ? `${base}?status=needs_action` : base);
-export const packagesLink = (base, n) => (n > 0 ? `${base}?status=placed` : base);
+export const packagesLink = (base, n) => (n > 0 ? `${base}?status=needs_action` : base); // new orders + press releases the partner finished
