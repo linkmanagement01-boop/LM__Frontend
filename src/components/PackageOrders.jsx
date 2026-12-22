@@ -78,6 +78,7 @@ function OrderPanel({ role, order, onClose, onChanged }) {
     const kind = order.category === 'press_release' ? 'pr' : 'pbn';
     const [report, setReport] = useState(order.report || { kind, title: '', rows: [] });
     const [note, setNote] = useState(order.report_note || '');
+    const [docLink, setDocLink] = useState(order.partner_doc_url || '');
     const [paste, setPaste] = useState('');
     const [busy, setBusy] = useState('');
     const [cancel, setCancel] = useState(null);
@@ -179,6 +180,19 @@ function OrderPanel({ role, order, onClose, onChanged }) {
                         </div>
                         <p className="text-xs mb-2" style={muted}>{kind === 'pr' ? 'PR: the release title + every published URL (like the PR sample sheet).' : 'PBN: columns Website · Anchor Text · Keywords · Link URL (like the PBN sample sheet).'}</p>
                         {kind === 'pr' && !closed && <input className="premium-input w-full text-sm mb-2" value={report.title || ''} onChange={e => setReport(r => ({ ...r, title: e.target.value }))} placeholder="Press release title" />}
+                        {kind === 'pr' && !closed && (
+                            <div className="rounded-xl border border-[var(--border)] p-3 mb-3">
+                                <input className="premium-input w-full text-sm mb-2" value={docLink} onChange={e => setDocLink(e.target.value)} placeholder="Doc link (https://docs.google.com/…)" />
+                                <div className="flex flex-wrap items-center gap-3">
+                                    <button disabled={!!busy || !String(report.title || '').trim() || !isUrl(docLink)}
+                                        onClick={() => window.confirm(`Email the release "${report.title}" and the order details to ${order.partner_name || 'Rajbir'}?`) && act('partner', () => packageOrdersAPI.sendPartner(role, order.id, { title: report.title, doc_url: docLink.trim() }))}
+                                        className="premium-btn px-3 py-2 text-sm text-white inline-flex items-center gap-1.5 disabled:opacity-50" style={{ background: 'var(--primary-cyan)' }}>
+                                        {busy === 'partner' ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}{order.partner_sent_at ? `Send to ${order.partner_name || 'Rajbir'} again` : `Send to ${order.partner_name || 'Rajbir'}`}
+                                    </button>
+                                    <span className="text-xs" style={muted}>{order.partner_sent_at ? `✓ Sent to ${order.partner_name || 'Rajbir'} on ${fmt(order.partner_sent_at)}` : 'Fill the title and the doc link, then send.'}</span>
+                                </div>
+                            </div>
+                        )}
                         {kind === 'pr' && closed && report.title && <p className="text-sm font-semibold mb-2" style={strong}>{report.title}</p>}
                         {report.rows.length > 0 ? (
                             <div className="rounded-xl border border-[var(--border)] overflow-auto max-h-[320px]"><table className="w-full text-xs">
