@@ -26,6 +26,21 @@ const strong = { color: 'var(--text-primary)' };
 const errMsg = (e, fb) => e?.response?.data?.message || e?.message || fb;
 const isUrl = (v) => /^https?:\/\/\S+/i.test(String(v || '').trim());
 
+const cyan = { color: 'var(--primary-cyan)' };
+const UrlLink = ({ url }) => url ? <a href={url} target="_blank" rel="noopener noreferrer" className="break-all font-medium hover:underline" style={cyan}>{url}</a> : <span style={muted}>Not provided</span>;
+const D = ({ label, children, wide }) => (
+    <div className={wide ? 'sm:col-span-2' : ''}>
+        <p className="text-xs uppercase tracking-wider font-semibold" style={muted}>{label}</p>
+        <div className="mt-0.5 break-words" style={strong}>{children}</div>
+    </div>
+);
+const Section = ({ title, children }) => (
+    <div className="rounded-xl border border-[var(--border)] p-4">
+        <p className="font-bold text-sm mb-3" style={strong}>{title}</p>
+        <div className="grid sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">{children}</div>
+    </div>
+);
+
 /**
  * Rows of cells (from Excel / CSV / pasted text) → report.
  * PBN: columns Website · Anchor Text · Keywords · Link URL (header row optional).  PR: a title + every URL found.
@@ -102,18 +117,41 @@ function OrderPanel({ role, order, onClose, onChanged }) {
                     <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-[var(--surface-muted)]"><X size={20} /></button>
                 </div>
                 <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
-                    <div className="rounded-xl border border-[var(--border)] p-4 grid sm:grid-cols-2 gap-3 text-sm">
-                        <div><p className="text-xs uppercase tracking-wider font-semibold" style={muted}>Client</p><p className="font-semibold" style={strong}>{order.client_name || '—'}</p><p className="text-xs" style={muted}>{order.client_email}</p></div>
-                        <div><p className="text-xs uppercase tracking-wider font-semibold" style={muted}>Ordered</p><p style={strong}>{fmt(order.created_at)}</p></div>
-                        <div className="sm:col-span-2"><p className="text-xs uppercase tracking-wider font-semibold" style={muted}>Target</p><a href={order.target_url} target="_blank" rel="noopener noreferrer" className="break-all font-medium hover:underline" style={{ color: 'var(--primary-cyan)' }}>{order.target_url}</a></div>
-                        {order.keywords && <div><p className="text-xs uppercase tracking-wider font-semibold" style={muted}>Keywords</p><p style={strong}>{order.keywords}</p></div>}
-                        <div><p className="text-xs uppercase tracking-wider font-semibold" style={muted}>Anchors</p><p style={strong}>{order.anchors || '—'}</p></div>
-                        {order.content_by && <div className="sm:col-span-2"><p className="text-xs uppercase tracking-wider font-semibold" style={muted}>Content</p>{order.content_by === 'us' ? <p style={strong}>WE WRITE IT{order.writing_fee ? ` (client paid +${money(order.writing_fee)})` : ''} · Category: {order.content_category || '—'} · Audience: {order.target_country || '—'}{order.title_suggestion ? ` · Title: ${order.title_suggestion}` : ''}</p> : <a href={order.doc_url} target="_blank" rel="noopener noreferrer" className="break-all font-medium hover:underline" style={{ color: 'var(--primary-cyan)' }}>{order.doc_name || order.doc_url}</a>}</div>}
-                        {order.reference_url && <div className="sm:col-span-2"><p className="text-xs uppercase tracking-wider font-semibold" style={muted}>Reference</p><a href={order.reference_url} target="_blank" rel="noopener noreferrer" className="break-all font-medium hover:underline" style={{ color: 'var(--primary-cyan)' }}>{order.reference_url}</a></div>}
-                        {order.image_url && <div className="sm:col-span-2"><p className="text-xs uppercase tracking-wider font-semibold" style={muted}>Image</p><a href={order.image_url} target="_blank" rel="noopener noreferrer" className="break-all font-medium hover:underline" style={{ color: 'var(--primary-cyan)' }}>{order.image_url}</a></div>}
-                        {order.video_url && <div className="sm:col-span-2"><p className="text-xs uppercase tracking-wider font-semibold" style={muted}>Video</p><a href={order.video_url} target="_blank" rel="noopener noreferrer" className="break-all font-medium hover:underline" style={{ color: 'var(--primary-cyan)' }}>{order.video_url}</a></div>}
-                        {order.map_url && <div className="sm:col-span-2"><p className="text-xs uppercase tracking-wider font-semibold" style={muted}>Map</p><a href={order.map_url} target="_blank" rel="noopener noreferrer" className="break-all font-medium hover:underline" style={{ color: 'var(--primary-cyan)' }}>{order.map_url}</a></div>}
-                        {order.notes && <div className="sm:col-span-2"><p className="text-xs uppercase tracking-wider font-semibold" style={muted}>Client notes</p><p className="whitespace-pre-line" style={{ color: 'var(--text-secondary)' }}>{order.notes}</p></div>}
+                    <Section title="Order">
+                        <D label="Client"><span className="font-semibold">{order.client_name || '—'}</span><p className="text-xs" style={muted}>{order.client_email}</p></D>
+                        <D label="Ordered">{fmt(order.created_at)}</D>
+                        <D label="Package">{order.package_name} · {order.category_name}</D>
+                        <D label={order.category === 'pbn' ? 'Number of links' : 'Quantity'}>{order.quantity}</D>
+                        <D label="Price" wide>{money(order.unit_price)} × {order.quantity} = {money(Number(order.unit_price) * order.quantity)}{order.writing_fee ? <> + {money(order.writing_fee)} content writing = <b>{money(order.total_price)}</b></> : null}</D>
+                        <D label={order.category === 'press_release' ? 'Website / page the release is about' : 'Target page'} wide><UrlLink url={order.target_url} /></D>
+                        <D label={order.category === 'press_release' ? 'Brand name / anchor' : 'Anchor texts'} wide>{order.anchors || <span style={muted}>Not provided – we choose</span>}</D>
+                        {order.keywords && <D label="Keywords" wide>{order.keywords}</D>}
+                    </Section>
+                    {order.content_by && (
+                        <Section title="Content">
+                            <D label="Who writes it">{order.content_by === 'us' ? <b style={{ color: '#b45309' }}>WE WRITE IT (client paid +{money(order.writing_fee)})</b> : 'Client provided it'}</D>
+                            {order.content_by === 'us' ? <>
+                                <D label="Language">English</D>
+                                <D label="Category">{order.content_category || '—'}</D>
+                                <D label="Target audience (country)">{order.target_country || '—'}</D>
+                                <D label="Title suggestion" wide>{order.title_suggestion || <span style={muted}>Not provided</span>}</D>
+                            </> : <D label="Client's press release" wide>{order.doc_url ? <a href={order.doc_url} target="_blank" rel="noopener noreferrer" className="break-all font-medium hover:underline" style={cyan}>{order.doc_name || order.doc_url}</a> : '—'}</D>}
+                            <D label="Reference link" wide><UrlLink url={order.reference_url} /></D>
+                        </Section>
+                    )}
+                    {order.content_by && (
+                        <Section title="Media">
+                            <D label="Image (public link)" wide>
+                                <UrlLink url={order.image_url} />
+                                {order.image_url && <img src={order.image_url} alt="" className="mt-2 h-28 w-auto max-w-full rounded-lg border border-[var(--border)] object-cover" onError={e => { e.currentTarget.style.display = 'none'; }} />}
+                            </D>
+                            <D label="Video link" wide><UrlLink url={order.video_url} /></D>
+                            <D label="Map link" wide><UrlLink url={order.map_url} /></D>
+                        </Section>
+                    )}
+                    <div className="rounded-xl border border-[var(--border)] p-4 text-sm">
+                        <p className="font-bold mb-1" style={strong}>Client notes</p>
+                        <p className="whitespace-pre-line" style={{ color: 'var(--text-secondary)' }}>{order.notes || <span style={muted}>No notes</span>}</p>
                     </div>
                     {order.status === 'cancelled' && <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">Cancelled and refunded. Reason: {order.cancelled_reason}</div>}
 
