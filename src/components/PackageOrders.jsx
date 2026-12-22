@@ -139,6 +139,17 @@ function OrderPanel({ role, order, onClose, onChanged }) {
                             <D label="Reference link" wide><UrlLink url={order.reference_url} /></D>
                         </Section>
                     )}
+                    {order.company_name && (
+                        <Section title="Company details">
+                            <D label="Company name">{order.company_name}</D>
+                            <D label="Contact person">{order.contact_person}</D>
+                            <D label="Email"><a href={`mailto:${order.contact_email}`} className="hover:underline" style={cyan}>{order.contact_email}</a></D>
+                            <D label="Phone">{order.company_phone}</D>
+                            <D label="Website"><UrlLink url={order.company_website} /></D>
+                            <D label="Country">{order.company_country}</D>
+                            <D label="Address" wide>{order.company_address}</D>
+                        </Section>
+                    )}
                     {order.content_by && (
                         <Section title="Media">
                             <D label="Image (public link)" wide>
