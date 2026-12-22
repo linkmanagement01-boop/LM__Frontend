@@ -214,6 +214,7 @@ export const packageOrdersAPI = {
   list: async (role, params = {}) => (await api.get(`/${role}/package-orders`, { params })).data,
   update: async (role, id, body) => (await api.put(`/${role}/package-orders/${id}`, body)).data, // { status?, report?, report_note?, deliver? }
   cancel: async (role, id, reason) => (await api.post(`/${role}/package-orders/${id}/cancel`, { reason })).data,
+  sendPartner: async (role, id, body) => (await api.post(`/${role}/package-orders/${id}/send-partner`, body)).data, // { title, doc_url }
   packages: async (role) => (await api.get(`/${role}/packages`)).data,
   savePackage: async (code, body) => (await api.put(`/admin/packages/${code}`, body)).data,
 };
