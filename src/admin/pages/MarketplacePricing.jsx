@@ -181,12 +181,15 @@ export function MarketplacePricing() {
 function PaymentSettings() {
     const { showSuccess, showError } = useToast();
     const [settings, setSettings] = useState(null);
-    const [form, setForm] = useState({ inr_per_usd: '', razorpay_gst_pct: '', razorpay_fee_pct: '', paypal_fee_pct: '' });
+    const [form, setForm] = useState({ inr_rate_mode: 'auto', inr_rate_markup_pct: '0', inr_per_usd: '', razorpay_gst_pct: '', razorpay_fee_pct: '', paypal_fee_pct: '' });
+    const [refreshing, setRefreshing] = useState(false);
     const [saving, setSaving] = useState(false);
 
     const fill = (d) => {
         setSettings(d);
         setForm({
+            inr_rate_mode: d.inr_rate?.mode || 'auto',
+            inr_rate_markup_pct: String(d.inr_rate?.markup_pct ?? 0),
             inr_per_usd: d.inr_per_usd ? String(d.inr_per_usd) : '',
             razorpay_gst_pct: String(d.fees.razorpay_gst_pct),
             razorpay_fee_pct: String(d.fees.razorpay_fee_pct),
@@ -198,17 +201,29 @@ function PaymentSettings() {
     }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
     const n = (k) => Number(form[k]);
-    const rateOk = n('inr_per_usd') >= 1 && n('inr_per_usd') <= 1000;
+    const auto = form.inr_rate_mode === 'auto';
+    const rateOk = auto ? (form.inr_rate_markup_pct !== '' && n('inr_rate_markup_pct') >= 0 && n('inr_rate_markup_pct') <= 20)
+        : (n('inr_per_usd') >= 1 && n('inr_per_usd') <= 1000);
     const pctOk = (k) => form[k] !== '' && n(k) >= 0 && n(k) <= 50;
     const valid = rateOk && ['razorpay_gst_pct', 'razorpay_fee_pct', 'paypal_fee_pct'].every(pctOk);
-    const dirty = settings && (n('inr_per_usd') !== (settings.inr_per_usd || 0)
+    const dirty = settings && (form.inr_rate_mode !== (settings.inr_rate?.mode || 'auto')
+        || (auto ? n('inr_rate_markup_pct') !== (settings.inr_rate?.markup_pct || 0) : n('inr_per_usd') !== (settings.inr_per_usd || 0))
         || ['razorpay_gst_pct', 'razorpay_fee_pct', 'paypal_fee_pct'].some(k => n(k) !== settings.fees[k]));
+    // the ₹ rate a top-up would use with what is on screen
+    const market = settings?.inr_rate?.market_rate || null;
+    const r2_ = (x) => Math.round((x + Number.EPSILON) * 100) / 100;
+    const effRate = auto ? (market ? r2_(market * (1 + n('inr_rate_markup_pct') / 100)) : (settings?.inr_per_usd || null)) : n('inr_per_usd');
+    const refreshRate = async () => {
+        try { setRefreshing(true); fill(await adminAPI.getMarketplacePaymentSettings({ refresh: 1 })); }
+        catch (err) { showError(err.message || 'Could not refresh the rate'); } finally { setRefreshing(false); }
+    };
 
     const save = async () => {
         try {
             setSaving(true);
             const d = await adminAPI.saveMarketplacePaymentSettings({
-                inr_per_usd: n('inr_per_usd'),
+                inr_rate_mode: form.inr_rate_mode,
+                ...(auto ? { inr_rate_markup_pct: n('inr_rate_markup_pct') } : { inr_per_usd: n('inr_per_usd') }),
                 fees: { razorpay_gst_pct: n('razorpay_gst_pct'), razorpay_fee_pct: n('razorpay_fee_pct'), paypal_fee_pct: n('paypal_fee_pct') }
             });
             showSuccess(d.message);
@@ -240,8 +255,8 @@ function PaymentSettings() {
     // Example for $100 – same formula as the storefront
     const r2 = (x) => Math.round((x + Number.EPSILON) * 100) / 100;
     const ex = (() => {
-        if (!valid) return null;
-        const base = r2(100 * n('inr_per_usd'));
+        if (!valid || !effRate) return null;
+        const base = r2(100 * effRate);
         const tax = r2(base * n('razorpay_gst_pct') / 100);
         const fee = r2((base + tax) * n('razorpay_fee_pct') / 100);
         const ppFee = r2(100 * n('paypal_fee_pct') / 100);
@@ -270,11 +285,26 @@ function PaymentSettings() {
             <div className="grid md:grid-cols-[auto_auto_1fr] gap-4 mt-5 items-end">
                 <div className="rounded-xl border border-[var(--border)] p-4">
                     <p className="text-sm font-bold mb-3" style={{ color: 'var(--text-primary)' }}>India – Razorpay</p>
+                    <div className="flex gap-1 mb-3">
+                        {[['auto', 'Automatic rate'], ['manual', 'Fixed rate']].map(([k, l]) => (
+                            <button key={k} type="button" onClick={() => setForm(f => ({ ...f, inr_rate_mode: k }))}
+                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${form.inr_rate_mode === k ? 'bg-[var(--primary-cyan)] text-white border-transparent' : 'border-[var(--border)] text-[var(--text-secondary)]'}`}>{l}</button>
+                        ))}
+                    </div>
+                    {auto && (
+                        <p className="text-xs mb-3 flex flex-wrap items-center gap-2" style={{ color: 'var(--text-muted)' }}>
+                            {market ? <>Today's market rate: <b style={{ color: 'var(--text-primary)' }}>₹{market}</b> per $1 · updated {settings.inr_rate.market_at ? new Date(settings.inr_rate.market_at).toLocaleString() : '—'}</> : 'Market rate not loaded yet'}
+                            <button type="button" onClick={refreshRate} disabled={refreshing} className="inline-flex items-center gap-1 font-semibold" style={{ color: 'var(--primary-cyan)' }}>
+                                <RefreshCw className={`h-3 w-3 ${refreshing ? 'animate-spin' : ''}`} />Refresh
+                            </button>
+                        </p>
+                    )}
                     <div className="flex flex-wrap gap-3">
-                        {field('inr_per_usd', '₹ per $1', '₹')}
+                        {auto ? field('inr_rate_markup_pct', 'Buffer on rate', '%', 'w-24') : field('inr_per_usd', '₹ per $1', '₹')}
                         {field('razorpay_gst_pct', 'GST', '%', 'w-24')}
                         {field('razorpay_fee_pct', 'Payment fee', '%', 'w-24')}
                     </div>
+                    {effRate > 0 && <p className="text-xs mt-3" style={{ color: 'var(--text-muted)' }}>Rate used for top-ups: <b style={{ color: 'var(--text-primary)' }}>₹{effRate}</b> per $1{auto ? ' – updated by itself every 6 hours' : ''}</p>}
                 </div>
                 <div className="rounded-xl border border-[var(--border)] p-4">
                     <p className="text-sm font-bold mb-3" style={{ color: 'var(--text-primary)' }}>Other countries – PayPal</p>
@@ -287,10 +317,10 @@ function PaymentSettings() {
                 </div>
             </div>
 
-            {settings && !settings.inr_per_usd && (
+            {settings && !settings.inr_rate?.rate && (
                 <p className="text-xs mt-3 font-semibold text-amber-700">No ₹ rate set yet – Indian clients can't top up with Razorpay until you save one.</p>
             )}
-            {!valid && settings && <p className="text-xs mt-3 font-semibold text-amber-700">Rate must be ₹1–₹1000 and every fee 0–50%.</p>}
+            {!valid && settings && <p className="text-xs mt-3 font-semibold text-amber-700">{auto ? 'Buffer must be 0–20%' : 'Rate must be ₹1–₹1000'} and every fee 0–50%.</p>}
             {ex && (
                 <div className="text-xs mt-3 space-y-0.5" style={{ color: 'var(--text-muted)' }}>
                     <p>Example, a $100 top-up – <b>India:</b> {ex.india}</p>

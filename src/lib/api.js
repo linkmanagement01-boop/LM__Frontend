@@ -261,8 +261,8 @@ export const adminAPI = {
   addMarketplaceClientCredit: async (id, amount, note) => (await api.post(`/admin/marketplace/clients/${id}/wallet-credit`, { amount, note })).data,
   reactivateMarketplaceClient: async (id, note) => (await api.post(`/admin/marketplace/clients/${id}/reactivate`, { note })).data,
   getMarketplaceFreeSites: async () => (await api.get('/admin/marketplace/free-sites')).data,
-  getMarketplacePaymentSettings: async () => (await api.get('/admin/marketplace/payment-settings')).data,
-  saveMarketplacePaymentSettings: async (body) => (await api.put('/admin/marketplace/payment-settings', body)).data, // { inr_per_usd, fees }
+  getMarketplacePaymentSettings: async (params) => (await api.get('/admin/marketplace/payment-settings', { params })).data, // { refresh: 1 } fetches today's ₹ rate now
+  saveMarketplacePaymentSettings: async (body) => (await api.put('/admin/marketplace/payment-settings', body)).data, // { inr_rate_mode, inr_rate_markup_pct | inr_per_usd, fees }
   saveMarketplaceFreeSites: async (domains) => (await api.put('/admin/marketplace/free-sites', { domains })).data,
   saveMarketplacePricing: async (marketplace, rules, kind = 'normal') => {
     const response = await api.put('/admin/marketplace/pricing', { marketplace, rules, kind });
