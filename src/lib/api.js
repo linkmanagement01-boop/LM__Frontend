@@ -744,6 +744,10 @@ export const managerAPI = {
     return response.data;
   },
 
+  // Sidebar number for Rejected Orders (new since last opened) and clearing it when a list is opened
+  getRejectedNewCounts: async () => (await api.get('/manager/rejected-orders/new-counts')).data,
+  markRejectedSeen: async (kind) => (await api.post('/manager/rejected-orders/seen', { kind })).data,
+
   getRejectedWriterOrders: async (page = 1, limit = 20) => {
     const response = await api.get('/manager/rejected-orders/writers', { params: { page, limit } });
     return response.data;
