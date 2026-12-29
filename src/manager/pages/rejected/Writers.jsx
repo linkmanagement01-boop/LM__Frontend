@@ -4,9 +4,11 @@ import { RefreshCw, ArrowRight } from 'lucide-react';
 import { Layout } from '../../components/layout/Layout';
 import { Pagination } from '../../../components/Pagination.jsx';
 import { managerAPI } from '../../../lib/api';
+import { useMarkRejectedSeen, isNewSince } from '../../rejectedNew';
 
 export const RejectedWriters = () => {
     const navigate = useNavigate();
+    const newSince = useMarkRejectedSeen('writers'); // opening this page clears the sidebar number
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
@@ -170,6 +172,7 @@ export const RejectedWriters = () => {
                                 <tr key={order.process_id} className="group">
                                     <td className="font-medium text-[var(--primary-cyan)]">
                                         {order.manual_order_id || `#${order.order_id}`}
+                                        {isNewSince(newSince, order) && <span className="ml-2 px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px] font-bold uppercase align-middle">New</span>}
                                     </td>
                                     <td>
                                         <span className="premium-badge" style={{ backgroundColor: 'rgba(59, 130, 246, 0.1)', color: '#3B82F6' }}>

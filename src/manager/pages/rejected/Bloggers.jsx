@@ -3,8 +3,10 @@ import { RefreshCw } from 'lucide-react';
 import { Layout } from '../../components/layout/Layout';
 import { Pagination } from '../../../components/Pagination.jsx';
 import { managerAPI } from '../../../lib/api';
+import { useMarkRejectedSeen, isNewSince } from '../../rejectedNew';
 
 export const RejectedBloggers = () => {
+  const newSince = useMarkRejectedSeen('bloggers'); // opening this page clears the sidebar number
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -151,7 +153,7 @@ export const RejectedBloggers = () => {
             ) : (
               filteredOrders.map((order) => (
                 <tr key={order.id} className="border-t border-border hover:bg-white/5">
-                  <td className="px-4 py-3 font-medium">{order.order_id || `#${order.id}`}</td>
+                  <td className="px-4 py-3 font-medium">{order.order_id || `#${order.id}`}{order.status === 12 && isNewSince(newSince, order) && <span className="ml-2 px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px] font-bold uppercase align-middle">New</span>}</td>
                   <td className="px-4 py-3">
                     <span className="badge">{order.order_type || 'Guest Post'}</span>
                   </td>

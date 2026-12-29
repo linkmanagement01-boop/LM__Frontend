@@ -5,6 +5,7 @@ import { Home, Package, Clock, AlertTriangle, MessageSquare, Globe, User, Users,
 import { supportAPI } from '../../../lib/api';
 import { useTrafficSuggestionCount } from '../../../components/TrafficSuggestions';
 import { useLinkBrainWaitingCounts, waitingLink, packagesLink } from '../../../components/LinkBrainWaiting';
+import { useRejectedNewCounts } from '../../rejectedNew';
 
 const MARKETPLACE_ON = import.meta.env.VITE_MARKETPLACE_ENABLED === 'true';
 import { useAuth } from '../../../auth/AuthContext.jsx'; // Adjust path if needed
@@ -78,6 +79,8 @@ export const Layout = ({ children }) => {
   const suggestionCount = useTrafficSuggestionCount('manager');
   // LinkBrain orders a blogger has submitted – waiting for this manager to approve / reject
   const waiting = useLinkBrainWaitingCounts('manager', MARKETPLACE_ON);
+  // Orders bloggers / writers rejected since this manager last opened Rejected Orders
+  const rejectedNew = useRejectedNewCounts();
 
   const allNavItems = useMemo(() => [
     {
@@ -120,9 +123,11 @@ export const Layout = ({ children }) => {
       active: location.pathname.startsWith('/manager/rejected'),
       hasDropdown: true,
       permissionKey: 'rejected_orders',
+      badge: rejectedNew.total,
+      badgeTitle: 'New rejected orders',
       dropdownItems: [
-        { label: 'Bloggers', to: '/manager/rejected/bloggers' },
-        { label: 'Writers', to: '/manager/rejected/writers' }
+        { label: 'Bloggers', to: '/manager/rejected/bloggers', badge: rejectedNew.bloggers },
+        { label: 'Writers', to: '/manager/rejected/writers', badge: rejectedNew.writers }
       ]
     },
     ...(MARKETPLACE_ON ? [{
@@ -193,7 +198,7 @@ export const Layout = ({ children }) => {
       active: location.pathname === '/manager/profile' || location.pathname === '/manager/profile/',
       permissionKey: 'profile'
     }
-  ], [location.pathname, supportUnread, suggestionCount, waiting]);
+  ], [location.pathname, supportUnread, suggestionCount, waiting, rejectedNew]);
 
   const navItems = useMemo(() => {
     if (!permissions) return allNavItems;
