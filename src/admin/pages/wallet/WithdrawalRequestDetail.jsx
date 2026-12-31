@@ -136,12 +136,18 @@ export function WithdrawalRequestDetail() {
                             <th className="text-left px-4 py-3 font-medium" style={{ color: 'var(--text-secondary)' }}>
                                 Order Id
                             </th>
+                            <th className="text-left px-4 py-3 font-medium" style={{ color: 'var(--text-secondary)' }}>
+                                Link Type
+                            </th>
+                            <th className="text-right px-4 py-3 font-medium" style={{ color: 'var(--text-secondary)' }}>
+                                Price
+                            </th>
                         </tr>
                     </thead>
                     <tbody>
                         {displayedOrders.length === 0 ? (
                             <tr>
-                                <td colSpan={2} className="px-4 py-8 text-center" style={{ color: 'var(--text-muted)' }}>
+                                <td colSpan={4} className="px-4 py-8 text-center" style={{ color: 'var(--text-muted)' }}>
                                     No orders found
                                 </td>
                             </tr>
@@ -169,6 +175,26 @@ export function WithdrawalRequestDetail() {
                                                 </a>
                                             )}
                                         </div>
+                                    </td>
+                                    <td className="px-4 py-4">
+                                        {(() => {
+                                            const t = String(order.order_type || '').toLowerCase();
+                                            const isNE = t.includes('niche') || t.includes('edit') || t.includes('insertion');
+                                            return (
+                                                <span
+                                                    className="inline-block px-2 py-1 rounded text-xs font-medium whitespace-nowrap"
+                                                    style={{
+                                                        backgroundColor: isNE ? 'rgba(168, 85, 247, 0.12)' : 'rgba(59, 130, 246, 0.12)',
+                                                        color: isNE ? '#9333ea' : '#2563eb'
+                                                    }}
+                                                >
+                                                    {isNE ? 'Niche Edit' : 'Guest Post'}{order.fc ? ' (FC)' : ''}
+                                                </span>
+                                            );
+                                        })()}
+                                    </td>
+                                    <td className="px-4 py-4 text-right font-medium whitespace-nowrap" style={{ color: 'var(--text-primary)' }}>
+                                        ${(parseFloat(order.price) || 0).toFixed(2)}
                                     </td>
                                 </tr>
                             ))
